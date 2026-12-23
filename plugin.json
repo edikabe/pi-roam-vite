@@ -1,0 +1,7 @@
+{
+	"name": "edikabe.vite",
+	"version": "0.3.0",
+	"title": "Vite Dev Server",
+	"description": "Independent Vite dev servers with live previews and optional LAN access.",
+	"requires": ["pi.environments"]
+}

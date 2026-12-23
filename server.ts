@@ -1,0 +1,117 @@
+import {
+	type Caller,
+	type Ctx,
+	contribute,
+	defineFacet,
+	forbidden,
+	invalid,
+	type PiRoamPrincipal,
+	untilAborted,
+	type WorkspaceId,
+} from "@earendil-works/pi-roam/v1";
+import { ThisDevice } from "@earendil-works/pi-roam/v1/environments";
+import { Http, OneThing, Things, thingServer } from "@earendil-works/pi-roam/v1/server";
+import { machineAnswer, machineAvailable } from "@earendil-works/pi-roam/v1/server/environments";
+import { Config, empty, ports, Server, type Settings } from "./contract.ts";
+import { vite } from "./plugin.ts";
+import { address, Runner } from "./runner.ts";
+
+const Project = vite.thingValue(Server, "project", { version: 1, schema: Config, empty });
+function validate(c: Settings) {
+	if (c.port !== 0 && !ports.includes(c.port)) throw invalid("args", "Port : 0 ou 5173–5192");
+	if (c.folder && !c.folder.startsWith("/")) throw invalid("args", "Chemin absolu requis");
+}
+async function check(caller: Caller, workspace: WorkspaceId, ctx: Ctx<PiRoamPrincipal>) {
+	const id = (await ctx.get(OneThing, { kind: ThisDevice.name })).thing.value;
+	if (
+		!id ||
+		!machineAvailable(
+			caller,
+			await machineAnswer(
+				await ctx.get(Things, {}),
+				caller.kind === "agent" ? caller.session : workspace,
+				id,
+				caller,
+				ctx,
+			),
+		)
+	)
+		throw forbidden("Accès à cette machine requis");
+}
+export default defineFacet((host) => {
+	const runners = new Map<string, Runner>();
+	contribute(host, vite.id("frames"), (self) => {
+		self.contribute(Http, {
+			csp: {
+				"frame-src": [...new Set(["127.0.0.1", address].filter(Boolean))].flatMap((h) =>
+					ports.map((p) => `http://${h}:${p}`),
+				),
+			},
+		});
+		self.onLive(async (ctx) => {
+			try {
+				await untilAborted(ctx);
+			} finally {
+				await Promise.all([...runners.values()].map((r) => r.dispose()));
+			}
+		});
+	});
+	thingServer(host, Server, {
+		values: [Project],
+		making: async ({ thing, input, by, workspace }, ctx) => {
+			if (by.kind !== "person" && by.kind !== "agent")
+				throw forbidden("Création réservée aux personnes et agents autorisés");
+			await check(by, workspace, ctx);
+			const c = input.config ?? empty;
+			validate(c);
+			if (input.machine && input.machine !== (await ctx.get(OneThing, { kind: ThisDevice.name })).thing.value)
+				throw invalid("args", "Cette machine n’est pas locale");
+			await Project.start(thing, c, ctx);
+		},
+		deleted: async (thing) => {
+			await runners.get(thing)?.dispose();
+			runners.delete(thing);
+		},
+		implement: ({ self, thing, workspace, caller }) => {
+			const runner = runners.get(thing) ?? new Runner();
+			runners.set(thing, runner);
+			const project = Project.at(self, thing);
+			const state = self.writable(runner.status);
+			self.onLive(async (ctx) => {
+				const sync = () => state.set(runner.status);
+				runner.listeners.add(sync);
+				sync();
+				try {
+					await untilAborted(ctx);
+				} finally {
+					runner.listeners.delete(sync);
+				}
+			});
+			const run = (mode: "start" | "stop" | "restart") => async (ctx: Ctx<PiRoamPrincipal>) => {
+				await check(caller, workspace, ctx);
+				await runner.run(mode, project.value.value, ports);
+				return null;
+			};
+			return {
+				config: () => project.value,
+				status: () => self.derive([state], ([s]) => s),
+				start: run("start"),
+				stop: run("stop"),
+				restart: run("restart"),
+				configure: async (c, ctx) => {
+					await check(caller, workspace, ctx);
+					validate(c);
+					if (runner.busy || runner.child) throw invalid("args", "Arrête Vite avant de modifier le projet");
+					runner.busy = true;
+					try {
+						await project.update(() => c, ctx);
+						runner.report("idle");
+						return null;
+					} finally {
+						runner.busy = false;
+					}
+				},
+			};
+		},
+	});
+});

@@ -1,0 +1,28 @@
+import { bool, editor, type IdOf, int, method, nul, obj, opt, type Static, str } from "@earendil-works/pi-roam/v1";
+import { vite } from "./plugin.ts";
+export const messages = vite.messages({
+	en: { title: "Vite Dev Server", view: "Preview", read: "See preview", control: "Manage local Vite" },
+	fr: { title: "Vite Dev Server", view: "Aperçu", read: "Voir l’aperçu", control: "Piloter Vite sur cet appareil" },
+});
+export const Preview = vite.view("preview");
+export const Status = obj({ phase: str(), url: str(), detail: str() });
+export const ports = Array.from({ length: 20 }, (_, i) => 5173 + i);
+export const Config = obj({ folder: str({ max: 4096 }), port: int({ min: 0, max: 5192 }), lan: bool() });
+export type Settings = Static<typeof Config>;
+export const empty: Settings = { folder: "", port: 0, lan: false };
+export const Server = vite.thing("server", {
+	version: 1,
+	make: { atLeast: editor },
+	input: obj({ config: opt(Config), machine: opt(str()) }),
+	state: { status: Status, config: Config },
+	methods: { start: method(), stop: method(), restart: method(), configure: method(Config, nul()) },
+	ticks: {
+		read: { label: messages.message("read"), gives: ["status", "config"], atLeast: editor },
+		control: {
+			label: messages.message("control"),
+			gives: ["read", "start", "stop", "restart", "configure"],
+			atLeast: editor,
+		},
+	},
+});
+export const ServerId = str<IdOf<typeof Server>>();

@@ -1,0 +1,15 @@
+# Security
+
+## Trust model
+
+Use this plugin for **local development with trusted projects**, not public hosting or isolation of untrusted code. Pi Roam plugins run server code on the machine hosting Pi. Review the source before installation and pin a known revision when appropriate.
+
+- **Execution.** Vite, its configuration, plugins and dependencies run with the privileges of the account running Pi. The plugin passes separate arguments without a shell and limits inherited environment variables. This is not a sandbox. Project code can read files accessible to that account, including `.env` files. In a monorepo, also review parent dependencies.
+- **Access.** Panel access requires the Editor role by default. Creation and control additionally require local device access: Use for a person or Work for an agent. Authorized readers can see the folder, network setting and URL. Verify these settings before starting a server, especially in shared sessions.
+- **Network.** Loopback is the default. With LAN sharing enabled, anyone who can reach the HTTP port may access project sources without signing in. Never forward the port to the public internet. The sharing setting persists after shutdown. The plugin does not control extra services or proxies started by the project.
+- **Preview.** Pi allows HTTP frames on ports 5173–5192 on loopback and the detected private IPv4 address. The iframe allows scripts and retains Vite’s origin for modules and hot updates. It does not protect against a malicious project. Avoid using browser profiles containing sensitive data for testing.
+- **Logs.** The panel does not forward project stdout or stderr. The site itself may still display sensitive content, including errors in Vite’s overlay.
+
+## Reporting a concern
+
+Use **Security → Report a vulnerability** on GitHub if available. Otherwise, open an issue asking for a private channel without disclosing sensitive details. Do not post tokens, cookies, `.env` files, full logs or personal paths.

@@ -1,0 +1,35 @@
+# Contributing to Vite Dev Server
+
+## Install development tools
+
+Use Node.js 26.15.1 or later and the Pi Roam 1.10.0 SDK. This SDK version was not available on the public npm registry during testing. A plain `npm install` may fail with `E404`.
+
+Set `PI_MODULES` to the absolute path of the `node_modules` directory containing `@earendil-works/pi-roam` and Pi’s web libraries. On macOS, look under `~/Library/Application Support/Pi/runtime/` for the active runtime and use its `pi-roam/node_modules` directory. From the repository root:
+
+```sh
+: "${PI_MODULES:?Set PI_MODULES to the Pi Roam distribution node_modules directory}"
+npm install --no-save --ignore-scripts \
+  "$PI_MODULES/@earendil-works/pi-roam" \
+  "$PI_MODULES/@earendil-works/elanor-react" \
+  "$PI_MODULES/react" "$PI_MODULES/react-dom" \
+  "$PI_MODULES/@types/react" "$PI_MODULES/@types/react-dom"
+npm run check
+npm test
+```
+
+This setup uses the installed SDK without saving machine-specific paths in the manifest. The local npm lockfile is ignored because it may contain those paths. Do not commit the runtime. Integration tests use loopback ports 45872–45875. Run `npm run format` to apply Biome formatting.
+
+## Test in Pi Roam
+
+Add the absolute path of your clone as a local source under **Plugins**. Do not load another copy of `edikabe.vite` at the same time. Apply the changes and reload the Pi page. Reloading the plugin can stop active servers.
+
+Create panels for two test projects. Check both previews and hot updates. Stop one and verify that the other still responds. Test LAN sharing only on a trusted private network. Stop both servers when done.
+
+## Source map
+
+- `plugin.ts`, `plugin.json`, `contract.ts`: plugin identity, schemas, methods and roles.
+- `server.ts`: machine permissions, per-panel storage and allowed frame origins.
+- `runner.ts`: CLI discovery, port reservations and process lifecycle.
+- `web.tsx`: preview, settings and blocked-frame diagnostics.
+- `worker.ts`: agent tools.
+- `test/runner.test.ts`: integration and regression tests.
