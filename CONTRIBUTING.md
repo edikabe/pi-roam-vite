@@ -17,7 +17,7 @@ npm run check
 npm test
 ```
 
-This setup uses the installed SDK without saving machine-specific paths in the manifest. The local npm lockfile is ignored because it may contain those paths. Do not commit the runtime. Integration tests use loopback ports 45872–45875. Run `npm run format` to apply Biome formatting.
+This setup uses the installed SDK without saving machine-specific paths in the manifest. The local npm lockfile is ignored because it may contain those paths. Do not commit the runtime. Integration tests use loopback ports 45872–45876. Run `npm run format` to apply Biome formatting.
 
 ## Test in Pi Roam
 
@@ -29,6 +29,8 @@ Create panels for two test projects. Check both previews and hot updates. Stop o
 
 - `plugin.ts`, `plugin.json`, `contract.ts`: plugin identity, schemas, methods and roles.
 - `server.ts`: machine permissions, per-panel storage and allowed frame origins.
+- `scripts.ts`: discover and interpret Vite launch profiles without a shell.
+- `network.ts`, `relay.ts`, `share.ts`: LAN interfaces, forwarding and client preview selection.
 - `runner.ts`: CLI discovery, port reservations and process lifecycle.
 - `web.tsx`: preview, settings and blocked-frame diagnostics.
 - `worker.ts`: agent tools.

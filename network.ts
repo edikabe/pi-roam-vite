@@ -1,5 +1,6 @@
 import { networkInterfaces } from "node:os";
-import type { Settings } from "./contract.ts";
+import { checkValue } from "@earendil-works/pi-roam/v1";
+import { Config, type Settings } from "./contract.ts";
 
 export class NetworkError extends Error {}
 
@@ -30,8 +31,13 @@ export function bindAddress(settings: Pick<Settings, "lan" | "binding">, availab
 		throw new NetworkError("Interface absente ou adresse modifiée. Choisis une interface privée dans les réglages.");
 	return match.address;
 }
-// Do not carry implicit LAN sharing forward to a different network.
+function validSettings(value: unknown): value is Settings {
+	return checkValue(Config, value) === undefined;
+}
+// v2 already pins the LAN interface. The new script field is optional.
 export function migrateProject(old: unknown, from: number): Settings {
+	if (from === 2 && validSettings(old)) return old;
+	// v1 had no pinned interface: never silently share on a new network.
 	if (
 		from !== 1 ||
 		!old ||

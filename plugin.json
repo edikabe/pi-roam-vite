@@ -1,7 +1,7 @@
 {
 	"name": "edikabe.vite",
-	"version": "0.4.0",
+	"version": "0.5.1",
 	"title": "Vite Dev Server",
-	"description": "Independent Vite dev servers with live previews and optional LAN access.",
+	"description": "Choose dev or dev:* profiles detected in package.json, preview Vite beside your chat and scan a QR code to test the same page on your phone.",
 	"requires": ["pi.environments"]
 }

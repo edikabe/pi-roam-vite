@@ -31,3 +31,13 @@ test("old panels preserve their folder and port but require explicit network sel
 			lan: false,
 		});
 });
+
+test("v2 panels migrate to script-aware settings without losing their pinned LAN address", () => {
+	for (const row of [
+		{ folder: "/app", port: 0, lan: false },
+		{ folder: "/app", port: 5174, lan: true, binding: "en0@10.1.1.1" },
+		{ folder: "/app", port: 0, lan: false, script: "dev:debug" },
+	])
+		assert.deepEqual(migrateProject(row, 2), row);
+	assert.throws(() => migrateProject({}, 2));
+});

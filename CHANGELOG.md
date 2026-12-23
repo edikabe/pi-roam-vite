@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.5.1]
+
+- Migrate stored panel settings to schema v3 so existing projects can save launch profiles and start again. Preserve the folder, port and pinned network interface.
+
+## [0.5.0]
+
+- Select a Vite launch profile from `dev` and `dev:*` in `package.json`. Use the `--open` path in the preview, links and QR code instead of launching a browser.
+- Save settings on start. Toggle LAN sharing without restarting Vite or losing the local preview.
+- Show a network link and QR code instead of an embedded HTTP frame on remote clients.
+
 ## [0.4.0]
 
 - Select a private IPv4 explicitly, regardless of interface name. The preview and link use the selected address and bound port.

@@ -17,7 +17,9 @@ import { bindAddress, interfaces, migrateProject } from "./network.ts";
 import { vite } from "./plugin.ts";
 import { Runner } from "./runner.ts";
 
-const Project = vite.thingValue(Server, "project", { version: 2, schema: Config, empty, migrate: migrateProject });
+import { profiles } from "./scripts.ts";
+
+const Project = vite.thingValue(Server, "project", { version: 3, schema: Config, empty, migrate: migrateProject });
 function validate(c: Settings) {
 	if (c.lan) {
 		try {
@@ -51,8 +53,8 @@ export default defineFacet((host) => {
 	contribute(host, vite.id("frames"), (self) => {
 		self.contribute(Http, {
 			csp: {
-				"frame-src": [...new Set(["127.0.0.1", ...interfaces().map((i) => i.address)])].flatMap((h) =>
-					ports.map((p) => `http://${h}:${p}`),
+				"frame-src": [...new Set(["127.0.0.1", ...interfaces().map((i) => i.address)])].flatMap((host) =>
+					ports.map((p) => `http://${host}:${p}`),
 				),
 			},
 		});
@@ -101,6 +103,35 @@ export default defineFacet((host) => {
 				return null;
 			};
 			return {
+				scripts: async ({ folder }, ctx) => {
+					await check(caller, workspace, ctx);
+					const rows = await profiles(folder);
+					return {
+						scripts: rows.map(({ name, launch }) => ({
+							name,
+							path: launch?.path ?? "",
+							supported: Boolean(launch),
+						})),
+					};
+				},
+				share: async ({ binding }, ctx) => {
+					await check(caller, workspace, ctx);
+					if (runner.status.phase !== "running" || runner.busy)
+						throw invalid("args", "Attends le démarrage de Vite.");
+					const { folder, port, script } = project.value.value;
+					const next = {
+						folder,
+						port,
+						...(script !== undefined ? { script } : {}),
+						lan: Boolean(binding),
+						...(binding ? { binding } : {}),
+					};
+					validate(next);
+					await runner.share(next, async () => {
+						await project.update(() => next, ctx);
+					});
+					return null;
+				},
 				networks: async (_, ctx) => {
 					await check(caller, workspace, ctx);
 					return { interfaces: interfaces() };
@@ -110,6 +141,16 @@ export default defineFacet((host) => {
 				start: run("start"),
 				stop: run("stop"),
 				restart: run("restart"),
+				launch: async (c, ctx) => {
+					await check(caller, workspace, ctx);
+					validate(c);
+					if (!c.folder) throw invalid("args", "Choisis un dossier de projet.");
+					if (runner.busy || runner.child) throw invalid("args", "Vite est déjà actif.");
+					await runner.run("start", c, ports, async () => {
+						await project.update(() => c, ctx);
+					});
+					return null;
+				},
 				configure: async (c, ctx) => {
 					await check(caller, workspace, ctx);
 					validate(c);
