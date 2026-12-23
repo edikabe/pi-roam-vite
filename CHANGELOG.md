@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.4.0]
+
+- Select a private IPv4 explicitly, regardless of interface name. The preview and link use the selected address and bound port.
+- Keep existing folders and ports but reset implicit sharing to local-only. There is no wildcard or fallback to another interface.
+- Agent tools: `networks` lists choices; `lan: true` requires a `binding` ID.
+
 ## [0.3.0]
 
 - **Breaking:** the plugin now uses `edikabe.vite`, the Thing kind is `edikabe.vite.server` and agent tools use `edikabe__vite__server__`. Update saved scripts and recreate existing panels under the new plugin ID. Settings are not migrated automatically.

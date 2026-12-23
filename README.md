@@ -13,6 +13,8 @@ Creating a panel without starting it leaves the server idle. Closing the panel k
 
 > Vite runs project code on the machine hosting Pi. LAN sharing can expose source files without authentication. Read the [security notes](SECURITY.md) before sharing a server.
 
+**Upgrading from 0.3:** Existing panels keep their folder and port but start in local-only mode. Select an address again to share. Reload the Pi page once to refresh its frame policy.
+
 **Upgrading from 0.2:** The plugin ID changed in 0.3. Before upgrading, note each panel’s folder, port and LAN setting, then stop its server. Install the new plugin and recreate the panels. The new ID does not automatically inherit existing Things. See the [changelog](CHANGELOG.md).
 
 ## Configure a project
@@ -23,11 +25,13 @@ Stop the server to reveal the settings. Expand the project summary, edit the set
 | --- | --- | --- |
 | Project folder | Session folder at creation time | Absolute path to a local project. Changing the session folder does not move an existing panel. |
 | Port | Automatic (`0`) | First available port from `5173` to `5192`, or a fixed port in that range. A busy fixed port produces an error. |
-| LAN sharing | Off | Loopback (`127.0.0.1`) or a private IPv4 address, preferring interface `en0`. |
+| LAN sharing | Off | Loopback (`127.0.0.1`) or one explicitly selected private IPv4 address. |
 
 ### Preview on a phone or tablet
 
-On a trusted network, enable **Partager sur le réseau local**, save and start Vite. Open the URL shown in the panel on a device connected to the same network. Stop the server and turn sharing off when finished. If your network changes, reload the plugin to refresh the detected address.
+In **Écouter sur**, choose the interface and address reachable from the test device. Save and start Vite. The preview and clickable link use that address and the actual port. When done, stop Vite and save **Local uniquement**.
+
+No interface is preferred. The picker lists non-internal RFC 1918 IPv4 addresses, including virtual interfaces and VPNs. A missing or changed address blocks startup rather than silently switching networks. Use **Actualiser les interfaces** to refresh the list. If the address appeared after Pi loaded, reload the plugin and the Pi page to update the preview policy.
 
 ## Compatibility
 
@@ -58,10 +62,13 @@ return await tools.edikabe__vite__server__status(panel);
 
 | Tool | Parameters | Result |
 | --- | --- | --- |
-| `make` | `folder?`, `port?`, `lan?` | Returns `{ thing }` without starting Vite. |
-| `configure` | `thing`, `folder?`, `port?`, `lan?` | Changes only the supplied settings of a stopped server. |
-| `status` | `thing` | Returns `{ config: { folder, port, lan }, status: { phase, url, detail } }`. |
+| `make` | `folder?`, `port?`, `lan?`, `binding?` | Returns `{ thing }` without starting Vite. |
+| `configure` | `thing`, `folder?`, `port?`, `lan?`, `binding?` | Changes only the supplied settings of a stopped server. |
+| `networks` | `thing` | Lists current private addresses and their exact binding IDs. Requires device access. |
+| `status` | `thing` | Returns `{ config: { folder, port, lan, binding? }, status: { phase, url, detail } }`. |
 | `start`, `restart`, `stop` | `thing` | Controls only the process owned by that panel. |
+
+To share a stopped panel, call `networks`, then `configure` with `lan: true` and the selected `binding` ID. Set `lan: false` to clear it.
 
 After a command, check `status.phase`: `idle`, `starting`, `running`, `stopping` or `error`. In automatic mode, `status.url` shows the assigned port.
 

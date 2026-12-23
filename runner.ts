@@ -1,11 +1,13 @@
 import { type ChildProcess, spawn } from "node:child_process";
 import { existsSync, realpathSync, statSync } from "node:fs";
 import { createServer } from "node:net";
-import { homedir, networkInterfaces } from "node:os";
+import { homedir } from "node:os";
 import { dirname, isAbsolute, join } from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
 
 import type { Settings } from "./contract.ts";
+
+import { bindAddress, NetworkError } from "./network.ts";
 
 class ProjectError extends Error {}
 
@@ -16,12 +18,6 @@ const node = [
 	"/usr/local/bin/node",
 	"/usr/bin/node",
 ].find((p) => existsSync(p));
-const ipv4 = Object.entries(networkInterfaces())
-	.sort(([a], [b]) => Number(b === "en0") - Number(a === "en0"))
-	.flatMap(([, list]) => list ?? []);
-export const address = ipv4.find(
-	(i) => i.family === "IPv4" && !i.internal && /^(10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/.test(i.address),
-)?.address;
 const reserved = new Set<number>();
 async function available(host: string, port: number) {
 	return new Promise<boolean>((resolve) => {
@@ -78,9 +74,8 @@ export class Runner {
 		try {
 			if (mode !== "start") await this.halt();
 			if (mode === "stop" || this.child || this.closed) return;
-			const { folder, lan } = settings;
-			const host = lan ? address : "127.0.0.1";
-			if (!host) throw new ProjectError("Aucune adresse IPv4 privée disponible. Désactive le réseau local.");
+			const { folder } = settings;
+			const host = bindAddress(settings);
 			if (!node) throw new ProjectError("Node.js introuvable.");
 			const script = cli(folder);
 			this.report("starting");
@@ -150,7 +145,7 @@ export class Runner {
 		} catch (error) {
 			this.report(
 				"error",
-				error instanceof ProjectError
+				error instanceof ProjectError || error instanceof NetworkError
 					? error.message
 					: "Impossible de démarrer le projet. Vérifie le dossier et les permissions.",
 			);

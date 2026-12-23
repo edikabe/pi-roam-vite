@@ -13,11 +13,19 @@ import { ThisDevice } from "@earendil-works/pi-roam/v1/environments";
 import { Http, OneThing, Things, thingServer } from "@earendil-works/pi-roam/v1/server";
 import { machineAnswer, machineAvailable } from "@earendil-works/pi-roam/v1/server/environments";
 import { Config, empty, ports, Server, type Settings } from "./contract.ts";
+import { bindAddress, interfaces, migrateProject } from "./network.ts";
 import { vite } from "./plugin.ts";
-import { address, Runner } from "./runner.ts";
+import { Runner } from "./runner.ts";
 
-const Project = vite.thingValue(Server, "project", { version: 1, schema: Config, empty });
+const Project = vite.thingValue(Server, "project", { version: 2, schema: Config, empty, migrate: migrateProject });
 function validate(c: Settings) {
+	if (c.lan) {
+		try {
+			bindAddress(c);
+		} catch {
+			throw invalid("args", "Choisis une interface privée disponible.");
+		}
+	} else if (c.binding) throw invalid("args", "Le mode local ne prend pas d’interface.");
 	if (c.port !== 0 && !ports.includes(c.port)) throw invalid("args", "Port : 0 ou 5173–5192");
 	if (c.folder && !c.folder.startsWith("/")) throw invalid("args", "Chemin absolu requis");
 }
@@ -43,7 +51,7 @@ export default defineFacet((host) => {
 	contribute(host, vite.id("frames"), (self) => {
 		self.contribute(Http, {
 			csp: {
-				"frame-src": [...new Set(["127.0.0.1", address].filter(Boolean))].flatMap((h) =>
+				"frame-src": [...new Set(["127.0.0.1", ...interfaces().map((i) => i.address)])].flatMap((h) =>
 					ports.map((p) => `http://${h}:${p}`),
 				),
 			},
@@ -93,6 +101,10 @@ export default defineFacet((host) => {
 				return null;
 			};
 			return {
+				networks: async (_, ctx) => {
+					await check(caller, workspace, ctx);
+					return { interfaces: interfaces() };
+				},
 				config: () => project.value,
 				status: () => self.derive([state], ([s]) => s),
 				start: run("start"),

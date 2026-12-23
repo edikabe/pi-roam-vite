@@ -27,6 +27,12 @@ function Screen({ held }: ThingViewProps<typeof Server, ["status", "config"]>) {
 	const name = config.folder.split("/").filter(Boolean).pop() || "Vite";
 	const control = held.can.control;
 	const action = useAction(held);
+	const [networks, setNetworks] = useState<{ name: string; address: string; id: string }[]>([]);
+	async function refresh() {
+		if (!control) return;
+		const answer = await action.overlap((ctx) => control.networks({}, ctx));
+		if (answer.kind === "done") setNetworks(answer.value.interfaces);
+	}
 	const [revision, reload] = useState(0);
 	const live = phase === "running";
 	const blocked =
@@ -55,9 +61,12 @@ function Screen({ held }: ThingViewProps<typeof Server, ["status", "config"]>) {
 				)}
 				{live && (
 					<>
-						<a href={url} target="_blank" rel="noreferrer">
-							{url} ↗
-						</a>
+						<span>
+							{config.binding?.split("@").slice(0, -1).join("@") || "Local"} ·{" "}
+							<a href={url} target="_blank" rel="noreferrer">
+								{url} ↗
+							</a>
+						</span>
 						{!blocked && <Button onClick={() => reload((v) => v + 1)}>Actualiser</Button>}
 					</>
 				)}
@@ -65,10 +74,16 @@ function Screen({ held }: ThingViewProps<typeof Server, ["status", "config"]>) {
 			<ErrorLine text={action.error} />
 			{detail && <pre style={{ whiteSpace: "pre-wrap" }}>{detail}</pre>}
 			{control && (phase === "idle" || phase === "error") && (
-				<details key={JSON.stringify(config)} open={!config.folder || undefined}>
+				<details
+					key={JSON.stringify(config)}
+					open={!config.folder || undefined}
+					onToggle={(e) => {
+						if (e.currentTarget.open) void refresh();
+					}}
+				>
 					<summary style={{ cursor: "pointer", overflowWrap: "anywhere" }}>
 						{config.folder || "Configurer le projet"} · {config.port || "Port auto"} ·{" "}
-						{config.lan ? "Réseau local" : "Cet appareil"}
+						{config.lan ? config.binding : "Cet appareil"}
 					</summary>
 					<form
 						style={{ display: "grid", gap: 12, padding: "14px 0" }}
@@ -80,7 +95,8 @@ function Screen({ held }: ThingViewProps<typeof Server, ["status", "config"]>) {
 									{
 										folder: String(data.get("folder")).trim(),
 										port: Number(data.get("port")),
-										lan: data.has("lan"),
+										lan: Boolean(data.get("binding")),
+										...(data.get("binding") ? { binding: String(data.get("binding")) } : {}),
 									},
 									ctx,
 								),
@@ -108,12 +124,13 @@ function Screen({ held }: ThingViewProps<typeof Server, ["status", "config"]>) {
 								))}
 							</select>
 						</label>
-						<label>
-							<input type="checkbox" name="lan" defaultChecked={config.lan} /> Partager sur le réseau local
-						</label>
+						<NetworkSelect initial={config.binding ?? ""} networks={networks} />
+						<button type="button" onClick={() => void refresh()}>
+							Actualiser les interfaces
+						</button>
 						<small>
-							Utilise uniquement un projet de confiance. Sur le réseau local, les autres appareils peuvent
-							accéder aux sources.
+							Utilise uniquement un projet de confiance. Une adresse privée peut aussi appartenir à un VPN. Tout
+							appareil qui peut joindre le port peut accéder aux sources.
 						</small>
 						<button type="submit" disabled={action.pending}>
 							Enregistrer
@@ -174,5 +191,31 @@ function SiteFrame({ url, name }: { url: string; name: string }) {
 				background: "#101018",
 			}}
 		/>
+	);
+}
+
+function NetworkSelect({
+	initial,
+	networks,
+}: {
+	initial: string;
+	networks: { name: string; address: string; id: string }[];
+}) {
+	const [selection, setSelection] = useState(initial);
+	return (
+		<label>
+			Écouter sur{" "}
+			<select name="binding" value={selection} onChange={(event) => setSelection(event.target.value)}>
+				<option value="">Local uniquement · 127.0.0.1</option>
+				{selection && !networks.some((n) => n.id === selection) && (
+					<option value={selection}>{selection} · à vérifier</option>
+				)}
+				{networks.map((n) => (
+					<option key={n.id} value={n.id}>
+						{n.name} · {n.address}
+					</option>
+				))}
+			</select>
+		</label>
 	);
 }
