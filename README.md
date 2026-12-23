@@ -1,5 +1,7 @@
 # Vite Dev Server
 
+[Browse all Pi Roam plugins by edikabe](https://edikabe.github.io/pi-roam-plugins/)
+
 Run a local Vite project beside your Pi Roam conversation. Each preview panel (a *Thing* in Pi Roam) remembers its project folder, port and network settings. Start two projects side by side, edit a file to see Vite’s hot updates, or stop one server without interrupting the other.
 
 ## Quick start
