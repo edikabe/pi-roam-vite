@@ -1,0 +1,43 @@
+# Développer Vite Dev Server
+
+[English](CONTRIBUTING.md) · Français
+
+## Installer les outils
+
+Utilisez Node.js 26.15.1 ou plus récent et le SDK de Pi Roam 1.10.0. Cette version du SDK n’était pas disponible sur le registre npm public lors des tests. Un simple `npm install` peut échouer avec `E404`.
+
+Avec une distribution locale de Pi Roam, définissez `PI_MODULES` sur le chemin absolu du dossier `node_modules` contenant `@earendil-works/pi-roam` et les bibliothèques Web de Pi. Sur Mac, cherchez le runtime actif sous `~/Library/Application Support/Pi/runtime/` et utilisez son dossier `pi-roam/node_modules`. Depuis la racine du dépôt :
+
+```sh
+: "${PI_MODULES:?Indiquez le dossier node_modules de la distribution Pi Roam}"
+npm install --no-save --ignore-scripts \
+  "$PI_MODULES/@earendil-works/pi-roam" \
+  "$PI_MODULES/@earendil-works/elanor-react" \
+  "$PI_MODULES/react" "$PI_MODULES/react-dom" \
+  "$PI_MODULES/@types/react" "$PI_MODULES/@types/react-dom"
+npm run check
+npm test
+npm run test:page
+```
+
+Cette commande utilise le SDK de la distribution pour les contrôles locaux sans inscrire son chemin dans le manifeste. Le verrou npm local est ignoré car il peut contenir des chemins propres à la machine. Ne versionnez pas le runtime. Les tests lancent des serveurs temporaires sur la boucle locale, ports 45872–45876. `npm run format` applique le formatage Biome.
+
+## Tester dans Pi
+
+Dans **Plugins**, ajoutez le chemin absolu du clone comme source locale, sans conserver en parallèle une autre copie de `edikabe.vite`. Appliquez les changements puis rechargez la page de Pi. Le rechargement du plugin peut arrêter les serveurs actifs.
+
+Créez deux Things dans deux projets de test, vérifiez l’aperçu et le rechargement à chaud, puis arrêtez l’une et vérifiez que l’autre répond toujours. Pour tester le partage, utilisez uniquement un réseau privé de confiance. Terminez par un arrêt des deux serveurs.
+
+## Organisation
+
+- `plugin.ts`, `plugin.json`, `contract.ts` : identité du plugin, schémas, méthodes et rôles.
+- `server.ts` : accès à la machine, stockage par Thing et origines autorisées pour les cadres.
+- `scripts.ts` : détection et lecture des profils de lancement Vite sans shell.
+- `network.ts`, `relay.ts`, `share.ts` : interfaces réseau, relais et choix de l’aperçu côté client.
+- `dashboard.tsx` et `test/dashboard.test.ts` : instances actives, permissions par panneau et rejet des actions périmées.
+- `runner.ts` : résolution du CLI, réservation de port et cycle de vie du processus.
+- `web.tsx` : vue, réglages et diagnostic des blocages de l’aperçu.
+- `worker.ts` : outils exposés aux agents.
+- `test/runner.test.ts` : tests d’intégration et de non-régression.
+
+Pour chaque modification d’interface, mettez à jour l’anglais et le français ensemble. Vérifiez les deux langues dans Pi Roam, y compris les erreurs et les libellés accessibles.

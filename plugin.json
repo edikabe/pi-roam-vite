@@ -1,7 +1,7 @@
 {
 	"name": "edikabe.vite",
-	"version": "0.5.1",
+	"version": "0.6.0",
 	"title": "Vite Dev Server",
-	"description": "Choose dev or dev:* profiles detected in package.json, preview Vite beside your chat and scan a QR code to test the same page on your phone.",
+	"description": "Choose dev or dev:* profiles, preview Vite beside your chat and share by QR code. Manage running projects from Vite Dashboard.",
 	"requires": ["pi.environments"]
 }

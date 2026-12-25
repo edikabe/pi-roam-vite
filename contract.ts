@@ -1,9 +1,21 @@
-import { arr, bool, editor, type IdOf, int, method, nul, obj, opt, type Static, str } from "@earendil-works/pi-roam/v1";
+import {
+	arr,
+	bool,
+	editor,
+	type IdOf,
+	int,
+	method,
+	nul,
+	obj,
+	opt,
+	type Static,
+	str,
+	type ThingId,
+	type WorkspaceId,
+} from "@earendil-works/pi-roam/v1";
+import { messages } from "./messages.ts";
 import { vite } from "./plugin.ts";
-export const messages = vite.messages({
-	en: { title: "Vite Dev Server", view: "Preview", read: "See preview", control: "Manage local Vite" },
-	fr: { title: "Vite Dev Server", view: "Aperçu", read: "Voir l’aperçu", control: "Piloter Vite sur cet appareil" },
-});
+export { messages };
 export const Preview = vite.view("preview");
 export const Status = obj({ phase: str(), url: str(), lanUrl: str(), detail: str() });
 export const ports = Array.from({ length: 20 }, (_, i) => 5173 + i);
@@ -18,7 +30,22 @@ export const Config = obj({
 });
 export type Settings = Static<typeof Config>;
 export const empty: Settings = { folder: "", port: 0, lan: false };
-export const Server = vite.thing("server", {
+const instanceKey = { thing: str<ThingId>(), startedAt: int() };
+const Instance = obj({
+	...instanceKey,
+	workspace: str<WorkspaceId>(),
+	folder: str(),
+	script: str(),
+	url: str(),
+	lanUrl: str(),
+	canControl: bool(),
+});
+export type InstanceRow = Static<typeof Instance>;
+export const Instances = obj({ servers: arr(Instance) });
+const Operation = obj({ ...instanceKey, restart: bool() });
+export type OperationArgs = Static<typeof Operation>;
+const dashboardMethods = { instances: method(obj({}), Instances), operate: method(Operation, nul()) };
+const ServerV2 = vite.thing("server", {
 	version: 2,
 	make: { atLeast: editor },
 	input: obj({ config: opt(Config), machine: opt(str()) }),
@@ -42,4 +69,33 @@ export const Server = vite.thing("server", {
 		},
 	},
 });
+export const Server = ServerV2.evolve((e) =>
+	e.addMembers({ methods: dashboardMethods }).changeTick("control", {
+		gives: [
+			"read",
+			"start",
+			"stop",
+			"restart",
+			"configure",
+			"launch",
+			"networks",
+			"share",
+			"scripts",
+			"instances",
+			"operate",
+		],
+	}),
+);
 export const ServerId = str<IdOf<typeof Server>>();
+
+export const Overview = vite.view("overview");
+export const Dashboard = vite.thing("dashboard", {
+	version: 1,
+	make: { atLeast: editor },
+	state: {},
+	methods: dashboardMethods,
+	ticks: {
+		control: { label: messages.message("dashboardControl"), gives: ["instances", "operate"], atLeast: editor },
+	},
+});
+export const DashboardId = str<IdOf<typeof Dashboard>>();

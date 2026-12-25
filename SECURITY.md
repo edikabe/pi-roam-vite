@@ -1,11 +1,14 @@
 # Security
 
+English · [Français](SECURITY.fr.md)
+
 ## Trust model
 
 Use this plugin for **local development with trusted projects**, not public hosting or isolation of untrusted code. Pi Roam plugins run server code on the machine hosting Pi. Review the source before installation and pin a known revision when appropriate.
 
 - **Execution.** Vite, its configuration, plugins and dependencies run with the privileges of the account running Pi. The plugin passes separate arguments without a shell and limits inherited environment variables. This is not a sandbox. Project code can read files accessible to that account, including `.env` files. In a monorepo, also review parent dependencies.
 - **Access.** Panel access requires the Editor role by default. Creation and control additionally require local device access: Use for a person or Work for an agent. Authorized readers can see the folder, network setting and URL. Verify these settings before starting a server, especially in shared sessions.
+- **Dashboard.** A dashboard does not grant access to other projects. Each refresh checks the caller’s read access at the original panel’s current location. Restart and stop require control and device access, checked again for each instance.
 - **Network.** Loopback is the default. With LAN sharing enabled, anyone who can reach the HTTP port may access project sources without signing in. Never forward the port to the public internet. Vite listens on loopback; a TCP relay on a single private IPv4 forwards HTTP and WebSocket traffic to the same port. The selected interface and private IPv4 persist after shutdown and are checked at each launch. Binding an IP is not a firewall: routing, VPNs and reverse proxies may still make that address reachable. The plugin does not control extra services or proxies started by the project.
 - **Preview.** Pi allows HTTP frames on ports 5173–5192 on loopback and detected private IPv4 addresses. The iframe allows scripts and retains Vite’s origin for modules and hot updates. It does not protect against a malicious project. Avoid using browser profiles containing sensitive data for testing.
 - **Logs.** The panel does not forward project stdout or stderr. The site itself may still display sensitive content, including errors in Vite’s overlay.

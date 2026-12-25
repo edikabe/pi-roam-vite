@@ -7,13 +7,20 @@ import { setTimeout as delay } from "node:timers/promises";
 
 import type { Settings } from "./contract.ts";
 
-import { bindAddress, NetworkError } from "./network.ts";
+import { type Detail, english, invalidRequest, type Phase } from "./messages.ts";
+import { bindAddress, interfaces, NetworkError } from "./network.ts";
 
 import { openRelay } from "./relay.ts";
 
 import { profiles } from "./scripts.ts";
 
-class ProjectError extends Error {}
+class ProjectError extends Error {
+	readonly key: Detail;
+	constructor(key: Detail) {
+		super(english(key));
+		this.key = key;
+	}
+}
 
 // Use a development Node, not the signed Pi executable (native addon restrictions).
 const node = [
@@ -26,27 +33,30 @@ const reserved = new Set<number>();
 async function available(host: string, port: number) {
 	return new Promise<boolean>((resolve) => {
 		const s = createServer();
-		s.once("error", () => resolve(false));
+		// An unavailable optional interface must not prevent a local-only start.
+		s.once("error", (error: NodeJS.ErrnoException) =>
+			resolve(host !== "127.0.0.1" && (error.code === "EADDRNOTAVAIL" || error.code === "EAFNOSUPPORT")),
+		);
 		s.listen(port, host, () => s.close(() => resolve(true)));
 	});
 }
 function cli(folder: string) {
 	if (!isAbsolute(folder) || !statSync(folder, { throwIfNoEntry: false })?.isDirectory())
-		throw new ProjectError("Choisis un dossier de projet local existant.");
+		throw new ProjectError("folderMissing");
 	const root = realpathSync(folder);
-	if (root === dirname(root) || root === realpathSync(homedir()))
-		throw new ProjectError("Choisis un dossier de projet, pas la racine ou le dossier personnel.");
+	if (root === dirname(root) || root === realpathSync(homedir())) throw new ProjectError("folderRoot");
 	let current = root;
 	while (true) {
 		const file = join(current, "node_modules/vite/bin/vite.js");
 		if (existsSync(file)) return file;
 		const parent = dirname(current);
-		if (parent === current) throw new ProjectError("Vite introuvable. Installe les dépendances du projet.");
+		if (parent === current) throw new ProjectError("viteMissing");
 		current = parent;
 	}
 }
 export class Runner {
 	child?: ChildProcess;
+	startedAt = 0;
 	listeners = new Set<() => void>();
 	status = { phase: "idle", url: "", lanUrl: "", detail: "" };
 	private closeRelay?: () => void;
@@ -61,13 +71,13 @@ export class Runner {
 		const close = await openRelay(address, port);
 		if (!child || child !== this.child || this.closed || child.exitCode !== null) {
 			close();
-			throw new ProjectError("Vite est arrêté.");
+			throw new ProjectError("viteStopped");
 		}
 		this.closeRelay = close;
 		return url.replace("http://127.0.0.1:", `http://${address}:`);
 	}
 	async share(settings: Settings, save: () => Promise<void>) {
-		if (this.busy || this.closed || this.status.phase !== "running") throw new ProjectError("Vite indisponible.");
+		if (this.busy || this.closed || this.status.phase !== "running") throw invalidRequest("unavailable");
 		const { url } = this.status;
 		this.busy = true;
 		try {
@@ -78,15 +88,14 @@ export class Runner {
 			const lanUrl = settings.lan ? await this.listen(settings, url) : "";
 			this.report("running", "", url, lanUrl);
 		} catch {
-			if (this.child && !this.closed)
-				this.report("running", "Partage interrompu. Vérifie le réseau, le port et les réglages enregistrés.", url);
+			if (this.child && !this.closed) this.report("running", "sharingStopped", url);
 		} finally {
 			this.busy = false;
 		}
 	}
 	busy = false;
 	closed = false;
-	report(phase: string, detail = "", url = "", lanUrl = "") {
+	report(phase: Phase, detail: Detail | "" = "", url = "", lanUrl = "") {
 		this.status = { phase, url, detail, lanUrl };
 		for (const fn of this.listeners) fn();
 	}
@@ -115,7 +124,7 @@ export class Runner {
 		ports: number[],
 		beforeStart?: () => Promise<void>,
 	) {
-		if (this.busy || this.closed) throw new ProjectError("Opération déjà en cours");
+		if (this.busy || this.closed) throw invalidRequest("busy");
 		this.busy = true;
 		try {
 			if (mode !== "start") await this.halt();
@@ -123,39 +132,43 @@ export class Runner {
 			const launch = settings.script
 				? (await profiles(settings.folder)).find((p) => p.name === settings.script)?.launch
 				: { args: [], path: "" };
-			if (!launch)
-				throw new ProjectError("Script absent ou incompatible. Choisis une commande Vite dans le panneau.");
+			if (!launch) throw new ProjectError("scriptUnavailable");
 			if (this.closed) return;
 			if (beforeStart) {
 				try {
 					await beforeStart();
 				} catch {
-					throw new ProjectError("Impossible d’enregistrer les réglages. Vite reste arrêté.");
+					throw new ProjectError("saveFailed");
 				}
 				if (this.closed) return;
 			}
 			const { folder } = settings;
 			const host = "127.0.0.1";
-			if (!node) throw new ProjectError("Node.js introuvable.");
+			if (!node) throw new ProjectError("nodeMissing");
 			const script = cli(folder);
 			this.report("starting");
+			const start = settings.port ? ports.indexOf(settings.port) : 0;
+			if (start < 0) throw new ProjectError("portUnavailable");
+			const lan = settings.lan ? interfaces().find((row) => row.id === settings.binding)?.address : undefined;
 			let port = 0;
-			for (const n of settings.port ? [settings.port] : ports) {
-				if (!ports.includes(n) || reserved.has(n)) continue;
+			// Check each allowed port at most once, reserving it across async probes.
+			for (let offset = 0; offset < ports.length; offset++) {
+				const n = ports[(start + offset) % ports.length];
+				if (reserved.has(n)) continue;
 				reserved.add(n);
-				if (await available(host, n)) {
+				if ((await available(host, n)) && (await available("::1", n)) && (!lan || (await available(lan, n)))) {
 					port = n;
 					break;
 				}
 				reserved.delete(n);
 			}
-			if (!port) throw new ProjectError("Port indisponible. Choisis un autre port ou le mode automatique.");
+			if (!port) throw new ProjectError("portUnavailable");
 			if (this.closed) {
 				reserved.delete(port);
 				return;
 			}
 			const url = `http://${host}:${port}${launch.path}`;
-			let failure = "Vite interrompu. Consulte la sortie de Vite dans un terminal du projet.";
+			let failure: Detail = "viteExited";
 			const p = (() => {
 				try {
 					return spawn(node, [script, ...launch.args, "--host", host, "--port", String(port), "--strictPort"], {
@@ -177,9 +190,10 @@ export class Runner {
 				}
 			})();
 			this.child = p;
+			this.startedAt = Date.now();
 			p.once("exit", () => this.unshare());
 			p.once("error", () => {
-				failure = "Impossible de lancer Node.js. Vérifie son installation et ses permissions.";
+				failure = "nodeFailed";
 			});
 			p.once("close", () => {
 				this.unshare();
@@ -195,14 +209,13 @@ export class Runner {
 					const r = await fetch(url, { signal: AbortSignal.timeout(600), redirect: "manual" });
 					await r.body?.cancel();
 					if (this.child === p && !this.closed) {
-						let lanUrl = "",
-							detail = "";
+						let lanUrl = "";
+						let detail: Detail | "" = "";
 						if (settings.lan) {
 							try {
 								lanUrl = await this.listen(settings, url);
 							} catch {
-								detail =
-									"Partage indisponible. Vite reste accessible en local. Décoche puis recoche pour réessayer.";
+								detail = "sharingFailed";
 							}
 						}
 						if (this.child === p && !this.closed) this.report("running", detail, url, lanUrl);
@@ -214,14 +227,16 @@ export class Runner {
 			}
 			if (this.child === p && !this.closed) {
 				await this.halt();
-				this.report("error", "Délai dépassé");
+				this.report("error", "timedOut");
 			}
 		} catch (error) {
 			this.report(
 				"error",
-				error instanceof ProjectError || error instanceof NetworkError
-					? error.message
-					: "Impossible de démarrer le projet. Vérifie le dossier et les permissions.",
+				error instanceof ProjectError
+					? error.key
+					: error instanceof NetworkError
+						? "interfaceChanged"
+						: "startFailed",
 			);
 		} finally {
 			this.busy = false;

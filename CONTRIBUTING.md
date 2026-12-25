@@ -1,5 +1,7 @@
 # Contributing to Vite Dev Server
 
+English · [Français](CONTRIBUTING.fr.md)
+
 ## Install development tools
 
 Use Node.js 26.15.1 or later and the Pi Roam 1.10.0 SDK. This SDK version was not available on the public npm registry during testing. A plain `npm install` may fail with `E404`.
@@ -15,6 +17,7 @@ npm install --no-save --ignore-scripts \
   "$PI_MODULES/@types/react" "$PI_MODULES/@types/react-dom"
 npm run check
 npm test
+npm run test:page
 ```
 
 This setup uses the installed SDK without saving machine-specific paths in the manifest. The local npm lockfile is ignored because it may contain those paths. Do not commit the runtime. Integration tests use loopback ports 45872–45876. Run `npm run format` to apply Biome formatting.
@@ -31,7 +34,10 @@ Create panels for two test projects. Check both previews and hot updates. Stop o
 - `server.ts`: machine permissions, per-panel storage and allowed frame origins.
 - `scripts.ts`: discover and interpret Vite launch profiles without a shell.
 - `network.ts`, `relay.ts`, `share.ts`: LAN interfaces, forwarding and client preview selection.
+- `dashboard.tsx` and `test/dashboard.test.ts`: active servers, per-panel permissions and stale action checks.
 - `runner.ts`: CLI discovery, port reservations and process lifecycle.
 - `web.tsx`: preview, settings and blocked-frame diagnostics.
 - `worker.ts`: agent tools.
 - `test/runner.test.ts`: integration and regression tests.
+
+For every interface change, update English and French together. Check both languages in Pi Roam, including errors and accessible labels.

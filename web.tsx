@@ -1,9 +1,12 @@
 import { Button } from "@earendil-works/elanor-react";
 import { defineFacet, Translations } from "@earendil-works/pi-roam/v1";
-import { ErrorLine, MonitoringIcon, type ThingViewProps, thingPage, useAction } from "@earendil-works/pi-roam/v1/web";
+import { ErrorLine, MonitoringIcon, type ThingViewProps, thingPage, useMessages } from "@earendil-works/pi-roam/v1/web";
 import { QRCodeSVG } from "qrcode.react";
 import { useEffect, useEffectEvent, useRef, useState } from "react";
-import { messages, Preview, ports, Server } from "./contract.ts";
+import { Dashboard, Overview, Preview, ports, Server } from "./contract.ts";
+import { DashboardPage, ServerList } from "./dashboard.tsx";
+import { messages, statusText } from "./messages.ts";
+import { usePanelAction } from "./panel-action.ts";
 import { liveLink, preferred, previewMode } from "./share.ts";
 export default defineFacet((_host, self) => {
 	thingPage(self, Server, {
@@ -13,22 +16,21 @@ export default defineFacet((_host, self) => {
 			{ id: Preview, title: messages.message("view"), area: "main", component: Screen, read: ["status", "config"] },
 		],
 	});
+	thingPage(self, Dashboard, {
+		title: messages.message("dashboard"),
+		icon: MonitoringIcon,
+		views: [{ id: Overview, title: messages.message("servers"), area: "main", component: DashboardPage, read: [] }],
+	});
 	self.contribute(Translations, messages.translations);
 });
-const labels: Record<string, string> = {
-	idle: "Arrêté",
 
-	running: "En ligne",
-	starting: "Démarrage…",
-	stopping: "Arrêt…",
-	error: "Erreur",
-};
 function Screen({ held }: ThingViewProps<typeof Server, ["status", "config"]>) {
+	const { t, locale } = useMessages(messages);
 	const { phase, url, lanUrl, detail } = held.data.status;
 	const config = held.data.config;
 	const name = config.folder.split("/").filter(Boolean).pop() || "Vite";
 	const control = held.can.control;
-	const action = useAction(held);
+	const action = usePanelAction(held);
 	const settings = useRef<HTMLFormElement>(null);
 	const [folderDraft, setFolderDraft] = useState<string>();
 	const folder = folderDraft ?? config.folder;
@@ -44,7 +46,7 @@ function Screen({ held }: ThingViewProps<typeof Server, ["status", "config"]>) {
 			setCatalog(undefined);
 		}
 	}, [phase]);
-	const lookup = useAction(held);
+	const lookup = usePanelAction(held);
 	const query = useEffectEvent((folder: string) =>
 		control ? lookup.overlap((ctx) => control.scripts({ folder }, ctx)) : undefined,
 	);
@@ -99,233 +101,228 @@ function Screen({ held }: ThingViewProps<typeof Server, ["status", "config"]>) {
 	const inline = useLocal || mode === "inline";
 	const [revision, reload] = useState(0);
 	const live = phase === "running";
-
+	const [overview, setOverview] = useState(false);
 	return (
-		<div style={{ display: "flex", flexDirection: "column", gap: 12, height: "100%", minHeight: "60vh" }}>
-			<div style={{ display: "flex", gap: 10, alignItems: "center", flexWrap: "wrap" }}>
-				<strong title={config.folder}>{name}</strong>
-				<output>
-					<span style={{ color: live ? "#18ae88" : "#999" }}>●</span> {labels[phase]}
-				</output>
-				{control && phase === "running" && (
-					<>
-						<Button pending={action.pending} onClick={() => action.run((ctx) => control.restart(ctx))}>
-							Relancer
-						</Button>
-						<Button
-							pending={action.pending}
-							onClick={() => {
-								setChoices(null);
-								setDraft(undefined);
-								action.run((ctx) => control.stop(ctx));
+		<>
+			{overview && control && (
+				<div style={{ display: "grid", gap: 14 }}>
+					<div>
+						<Button onClick={() => setOverview(false)}>← {t("back")}</Button>
+					</div>
+					<ServerList control={control} />
+				</div>
+			)}
+			<div style={{ display: overview && control ? "none" : "contents" }}>
+				<div
+					lang={locale ?? "en"}
+					style={{ display: "flex", flexDirection: "column", gap: 12, height: "100%", minHeight: "60vh" }}
+				>
+					<div style={{ display: "flex", gap: 10, alignItems: "center", flexWrap: "wrap" }}>
+						<strong title={config.folder}>{name}</strong>
+						{control && <Button onClick={() => setOverview(true)}>{t("servers")}</Button>}
+						<output>
+							<span style={{ color: live ? "#18ae88" : "#999" }}>●</span> {statusText(t, phase)}
+						</output>
+						{control && phase === "running" && (
+							<>
+								<Button pending={action.pending} onClick={() => action.run((ctx) => control.restart(ctx))}>
+									{t("restart")}
+								</Button>
+								<Button
+									pending={action.pending}
+									onClick={() => {
+										setChoices(null);
+										setDraft(undefined);
+										action.run((ctx) => control.stop(ctx));
+									}}
+								>
+									{t("stop")}
+								</Button>
+							</>
+						)}
+						{live && config.script && <code>npm run {config.script}</code>}
+						{control && stopped && !waiting && (scripts.length > 0 || Boolean(script)) && (
+							<label>
+								{t("launch")}{" "}
+								<select value={script} disabled={action.pending} onChange={(e) => selectScript(e.target.value)}>
+									<option value="">{t("direct")}</option>
+									{missing && !scripts.some((s) => s.name === script) && (
+										<option disabled value={script}>
+											npm run {script} · {t("missing")}
+										</option>
+									)}
+									{scripts.map((s) => (
+										<option key={s.name} value={s.name} disabled={!s.supported}>
+											npm run {s.name}
+											{!s.supported ? ` · ${t("unsupported")}` : s.path ? ` → ${s.path}` : ""}
+										</option>
+									))}
+								</select>
+							</label>
+						)}
+						{control && stopped && (
+							<Button
+								pending={action.pending}
+								disabled={choices !== null || waiting || Boolean(missing)}
+								onClick={() => settings.current?.requestSubmit()}
+							>
+								{t("start")}
+							</Button>
+						)}
+						{control && (live || phase === "idle" || phase === "error") && (
+							<label style={{ display: "inline-flex", gap: 6, alignItems: "center" }} title={t("shareWarning")}>
+								<input
+									type="checkbox"
+									checked={Boolean(binding) || choices !== null}
+									disabled={action.pending}
+									onChange={(e) => void toggle(e.target.checked)}
+								/>
+								{t("share")}
+							</label>
+						)}
+						{choices &&
+							(choices.length ? (
+								<select
+									aria-label={t("networkPicker")}
+									defaultValue=""
+									onChange={(e) => changeNetwork(e.target.value)}
+								>
+									<option value="" disabled>
+										{t("chooseInterface")}
+									</option>
+									{choices.map((n) => (
+										<option key={n.id} value={n.id}>
+											{n.name} · {n.address}
+										</option>
+									))}
+								</select>
+							) : (
+								<small>{t("noAddresses")}</small>
+							))}
+						{live && inline && <Button onClick={() => reload((v) => v + 1)}>{t("refresh")}</Button>}
+					</div>
+					<ErrorLine text={action.error ?? lookup.error} />
+					{live && inline && (
+						<div style={{ display: "flex", gap: 16, alignItems: "center", flexWrap: "wrap" }}>
+							<div style={{ display: "grid", gap: 8 }}>
+								<span>
+									{t("local")} ·{" "}
+									<a href={url} target="_blank" rel="noreferrer">
+										{url} ↗
+									</a>
+								</span>
+								{shared && <ShareLink key={lanUrl} url={lanUrl} />}
+							</div>
+							{shared && <QRCodeSVG value={lanUrl} size={148} marginSize={4} level="M" title={t("phoneQr")} />}
+						</div>
+					)}
+					{detail && <pre style={{ whiteSpace: "pre-wrap" }}>{statusText(t, detail)}</pre>}
+					{control && (phase === "idle" || phase === "error") && (
+						<details key={JSON.stringify(config)} open={!config.folder || undefined}>
+							<summary style={{ cursor: "pointer", overflowWrap: "anywhere" }}>
+								{config.folder || t("configure")} · {config.port || t("autoPort")} ·{" "}
+								{binding || t("thisDevice")}
+							</summary>
+							<form
+								ref={settings}
+								style={{ display: "grid", gap: 12, padding: "14px 0" }}
+								onSubmit={(e) => {
+									e.preventDefault();
+									if (waiting || missing || choices !== null) return;
+									const data = new window.FormData(e.currentTarget);
+									setChoices(null);
+									setDraft(undefined);
+									action.run((ctx) =>
+										control.launch(
+											{
+												folder: String(data.get("folder")).trim(),
+												script,
+												port: Number(data.get("port")),
+												lan: Boolean(binding),
+												...(binding ? { binding } : {}),
+											},
+											ctx,
+										),
+									);
+								}}
+							>
+								<label>
+									{t("projectFolder")}
+									<input
+										required
+										style={{ display: "block", width: "100%", boxSizing: "border-box", padding: 8 }}
+										name="folder"
+										placeholder={t("folderPlaceholder")}
+										defaultValue={config.folder}
+										onChange={(e) => {
+											setFolderDraft(e.target.value.trim());
+											selectScript(undefined);
+										}}
+									/>
+								</label>
+								<label>
+									{t("port")}{" "}
+									<select name="port" defaultValue={config.port}>
+										<option value={0}>{t("automatic")}</option>
+										{ports.map((n) => (
+											<option key={n} value={n}>
+												{n}
+											</option>
+										))}
+									</select>
+								</label>
+								<small>{t("trustWarning")}</small>
+								<small>{t("saveOnStart")}</small>
+							</form>
+						</details>
+					)}
+					{live && !inline && (
+						<section
+							style={{
+								display: "grid",
+								justifyItems: "center",
+								gap: 16,
+								textAlign: "center",
+								padding: "24px 8px",
+								overflowWrap: "anywhere",
 							}}
 						>
-							Arrêter
-						</Button>
-					</>
-				)}
-				{live && config.script && <code>npm run {config.script}</code>}
-				{control && stopped && !waiting && (scripts.length > 0 || Boolean(script)) && (
-					<label>
-						Lancement{" "}
-						<select value={script} disabled={action.pending} onChange={(e) => selectScript(e.target.value)}>
-							<option value="">Vite direct</option>
-							{missing && !scripts.some((s) => s.name === script) && (
-								<option disabled value={script}>
-									npm run {script} · absent
-								</option>
+							{mode === "external" ? (
+								<>
+									<QRCodeSVG value={lanUrl} size={222} marginSize={4} level="M" title={t("networkQr")} />
+									<a
+										href={lanUrl}
+										target="_blank"
+										rel="noopener noreferrer"
+										style={{ fontWeight: 600, fontSize: "1.1em" }}
+									>
+										{t("openBrowser")} ↗
+									</a>
+									<ShareLink key={lanUrl} url={lanUrl} />
+									<small>{t("sameNetwork")}</small>
+								</>
+							) : (
+								<p>{t("remoteHint")}</p>
 							)}
-							{scripts.map((s) => (
-								<option key={s.name} value={s.name} disabled={!s.supported}>
-									npm run {s.name}
-									{!s.supported ? " · non compatible" : s.path ? ` → ${s.path}` : ""}
-								</option>
-							))}
-						</select>
-					</label>
-				)}
-				{control && stopped && (
-					<Button
-						pending={action.pending}
-						disabled={choices !== null || waiting || Boolean(missing)}
-						onClick={() => settings.current?.requestSubmit()}
-					>
-						Démarrer Vite
-					</Button>
-				)}
-				{control && (live || phase === "idle" || phase === "error") && (
-					<label
-						style={{ display: "inline-flex", gap: 6, alignItems: "center" }}
-						title="Les appareils sur ce réseau pourront accéder aux sources sans mot de passe."
-					>
-						<input
-							type="checkbox"
-							checked={Boolean(binding) || choices !== null}
-							disabled={action.pending}
-							onChange={(e) => void toggle(e.target.checked)}
-						/>
-						Ouvrir sur le réseau
-					</label>
-				)}
-				{choices &&
-					(choices.length ? (
-						<select
-							aria-label="Réseau à partager"
-							defaultValue=""
-							onChange={(e) => changeNetwork(e.target.value)}
-						>
-							<option value="" disabled>
-								Choisir une interface
-							</option>
-							{choices.map((n) => (
-								<option key={n.id} value={n.id}>
-									{n.name} · {n.address}
-								</option>
-							))}
-						</select>
-					) : (
-						<small>Aucune adresse privée disponible. Vérifie le Wi-Fi et réessaie.</small>
-					))}
-				{live && inline && <Button onClick={() => reload((v) => v + 1)}>Actualiser</Button>}
+						</section>
+					)}
+					{live && mode !== "inline" && (
+						<div style={{ textAlign: "center" }}>
+							<button type="button" onClick={() => setUseLocal((v) => !v)}>
+								{useLocal ? t("autoMode") : t("localPreview")}
+							</button>
+						</div>
+					)}
+					{live && inline && <SiteFrame key={`${revision}:${url}`} url={url} name={name} />}
+				</div>
 			</div>
-			<ErrorLine text={action.error ?? lookup.error} />
-			{live && inline && (
-				<div style={{ display: "flex", gap: 16, alignItems: "center", flexWrap: "wrap" }}>
-					<div style={{ display: "grid", gap: 8 }}>
-						<span>
-							Local ·{" "}
-							<a href={url} target="_blank" rel="noreferrer">
-								{url} ↗
-							</a>
-						</span>
-						{shared && <ShareLink key={lanUrl} url={lanUrl} />}
-					</div>
-					{shared && (
-						<QRCodeSVG
-							value={lanUrl}
-							size={148}
-							marginSize={4}
-							level="M"
-							title="Ouvrir l’URL réseau sur un téléphone"
-						/>
-					)}
-				</div>
-			)}
-			{detail && <pre style={{ whiteSpace: "pre-wrap" }}>{detail}</pre>}
-			{control && (phase === "idle" || phase === "error") && (
-				<details key={JSON.stringify(config)} open={!config.folder || undefined}>
-					<summary style={{ cursor: "pointer", overflowWrap: "anywhere" }}>
-						{config.folder || "Configurer le projet"} · {config.port || "Port auto"} · {binding || "Cet appareil"}
-					</summary>
-					<form
-						ref={settings}
-						style={{ display: "grid", gap: 12, padding: "14px 0" }}
-						onSubmit={(e) => {
-							e.preventDefault();
-							if (waiting || missing || choices !== null) return;
-							const data = new FormData(e.currentTarget);
-							setChoices(null);
-							setDraft(undefined);
-							action.run((ctx) =>
-								control.launch(
-									{
-										folder: String(data.get("folder")).trim(),
-										script,
-										port: Number(data.get("port")),
-										lan: Boolean(binding),
-										...(binding ? { binding } : {}),
-									},
-									ctx,
-								),
-							);
-						}}
-					>
-						<label>
-							Dossier du projet
-							<input
-								required
-								style={{ display: "block", width: "100%", boxSizing: "border-box", padding: 8 }}
-								name="folder"
-								placeholder="/chemin/du/projet"
-								defaultValue={config.folder}
-								onChange={(e) => {
-									setFolderDraft(e.target.value.trim());
-									selectScript(undefined);
-								}}
-							/>
-						</label>
-						<label>
-							Port{" "}
-							<select name="port" defaultValue={config.port}>
-								<option value={0}>Automatique</option>
-								{ports.map((n) => (
-									<option key={n} value={n}>
-										{n}
-									</option>
-								))}
-							</select>
-						</label>
-						<small>
-							Utilise uniquement un projet de confiance. Une adresse privée peut aussi appartenir à un VPN. Tout
-							appareil qui peut joindre le port peut accéder aux sources.
-						</small>
-						<small>Les réglages sont enregistrés au démarrage de Vite.</small>
-					</form>
-				</details>
-			)}
-			{live && !inline && (
-				<section
-					style={{
-						display: "grid",
-						justifyItems: "center",
-						gap: 16,
-						textAlign: "center",
-						padding: "24px 8px",
-						overflowWrap: "anywhere",
-					}}
-				>
-					{mode === "external" ? (
-						<>
-							<QRCodeSVG
-								value={lanUrl}
-								size={222}
-								marginSize={4}
-								level="M"
-								title="Scanner pour ouvrir le projet sur le même réseau"
-							/>
-							<a
-								href={lanUrl}
-								target="_blank"
-								rel="noopener noreferrer"
-								style={{ fontWeight: 600, fontSize: "1.1em" }}
-							>
-								Ouvrir dans le navigateur ↗
-							</a>
-							<ShareLink key={lanUrl} url={lanUrl} />
-							<small>Ce lien fonctionne sur le même réseau que le serveur Vite.</small>
-						</>
-					) : (
-						<p>
-							Pour ouvrir le projet depuis cet appareil, active « Ouvrir sur le réseau » et connecte-toi au même
-							réseau que le serveur Vite.
-						</p>
-					)}
-				</section>
-			)}
-			{live && mode !== "inline" && (
-				<div style={{ textAlign: "center" }}>
-					<button type="button" onClick={() => setUseLocal((v) => !v)}>
-						{useLocal ? "Revenir au mode automatique" : "Je suis sur le Mac · afficher l’aperçu local"}
-					</button>
-				</div>
-			)}
-			{live && inline && <SiteFrame key={`${revision}:${url}`} url={url} name={name} />}
-		</div>
+		</>
 	);
 }
 
 // A hot-loaded plugin cannot update the CSP of a document already open in WebKit.
 function SiteFrame({ url, name }: { url: string; name: string }) {
+	const { t } = useMessages(messages);
 	const [phase, setPhase] = useState<"waiting" | "ready" | "blocked">("waiting");
 	useEffect(() => {
 		const onViolation = (event: SecurityPolicyViolationEvent) => {
@@ -340,20 +337,17 @@ function SiteFrame({ url, name }: { url: string; name: string }) {
 		setPhase("ready");
 		return () => document.removeEventListener("securitypolicyviolation", onViolation);
 	}, [url]);
-	if (phase === "waiting") return <output>Chargement de l’aperçu…</output>;
+	if (phase === "waiting") return <output>{t("loading")}</output>;
 	if (phase === "blocked")
 		return (
 			<div role="alert">
-				<p>
-					La politique de sécurité de cette page Pi bloque l’aperçu. Recharge la page Pi pour récupérer les
-					autorisations du plugin. Vite restera en marche.
-				</p>
-				<Button onClick={() => window.location.reload()}>Recharger la page Pi</Button>
+				<p>{t("blocked")}</p>
+				<Button onClick={() => window.location.reload()}>{t("reloadPi")}</Button>
 			</div>
 		);
 	return (
 		<iframe
-			title={`${name} · Vite`}
+			title={t("frameTitle", name)}
 			src={url}
 			sandbox="allow-scripts allow-same-origin"
 			allow="autoplay; fullscreen"
@@ -371,11 +365,12 @@ function SiteFrame({ url, name }: { url: string; name: string }) {
 }
 
 function ShareLink({ url }: { url: string }) {
-	const [notice, setNotice] = useState("");
+	const { t } = useMessages(messages);
+	const [notice, setNotice] = useState<"copied" | "copyFailed">();
 	return (
 		<div style={{ display: "flex", alignItems: "center", flexWrap: "wrap", gap: 16 }}>
 			<span>
-				Réseau ·{" "}
+				{t("network")} ·{" "}
 				<a href={url} target="_blank" rel="noreferrer">
 					{url} ↗
 				</a>
@@ -384,15 +379,15 @@ function ShareLink({ url }: { url: string }) {
 				onClick={async () => {
 					try {
 						await navigator.clipboard.writeText(url);
-						setNotice("Lien copié");
+						setNotice("copied");
 					} catch {
-						setNotice("Copie le lien ci-dessus manuellement.");
+						setNotice("copyFailed");
 					}
 				}}
 			>
-				Copier le lien
+				{t("copy")}
 			</Button>
-			<output>{notice}</output>
+			<output>{notice && t(notice)}</output>
 		</div>
 	);
 }

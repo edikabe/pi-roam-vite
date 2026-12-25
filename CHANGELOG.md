@@ -1,5 +1,16 @@
 # Changelog
 
+## [0.6.0]
+
+- **English:** Open Vite Dashboard or choose **Servers** in any preview. See accessible running instances, open their panels, show network QR codes and restart or stop them. Stopping all requires confirmation.
+- **Français :** Ouvre le tableau de bord Vite ou choisis **Serveurs** dans un aperçu. Retrouve les instances accessibles, leurs panneaux et leurs QR codes réseau. Relance ou arrête un serveur, ou confirme l’arrêt groupé.
+
+- **English:** If the preferred port is busy, try the next available port without changing the saved preference. Check IPv4 and IPv6 loopback and, when sharing at startup, the selected LAN address.
+- **Français :** Si le port préféré est occupé, le panneau essaie les suivants sans modifier le réglage. Il vérifie la boucle locale IPv4 et IPv6 et, si le partage est activé au démarrage, l’adresse réseau choisie.
+
+- **English:** The Vite panel follows each reader’s Pi Roam language, with English as the fallback. Controls, accessibility labels, status, errors and sharing notices are available in English and French. No settings migration is needed. See the [English guide](README.md).
+- **Français :** Le panneau Vite suit la langue de Pi Roam de chaque utilisateur, avec l’anglais par défaut si la langue n’est pas prise en charge. Les commandes, libellés d’accessibilité, états, erreurs et messages de partage sont disponibles en français et en anglais. Aucune migration des réglages n’est nécessaire. Consulte le [guide en français](README.fr.md).
+
 ## [0.5.1]
 
 - Migrate stored panel settings to schema v3 so existing projects can save launch profiles and start again. Preserve the folder, port and pinned network interface.

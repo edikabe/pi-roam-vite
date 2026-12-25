@@ -1,16 +1,18 @@
 # Vite Dev Server
 
-[Browse all Pi Roam plugins by edikabe](https://edikabe.github.io/pi-roam-plugins/)
+[Français](README.fr.md) · [Browse all Pi Roam plugins by edikabe](https://edikabe.github.io/pi-roam-plugins/)
 
-Choose `dev`, `dev:debug` or another Vite profile from your `package.json` and see the result beside your Pi Roam conversation. Scan a QR code to test the same URL on your phone. Each panel runs independently, so you can compare two profiles side by side with live updates.
+Choose `dev`, `dev:debug` or another Vite profile from your `package.json` and see the result beside your Pi Roam conversation. Scan a QR code to test the same URL on your phone. Manage your running projects from [Vite Dashboard](#vite-dashboard).
+
+**Language:** The panel follows your Pi Roam language. It supports English and French and falls back to English. Changing the language does not restart Vite or change the project. Script names, paths, port numbers, addresses and the app itself appear as supplied by the project or host.
 
 ## Quick start
 
 1. In Pi Roam, open **Plugins → Add plugin** and enter `git:github.com/edikabe/pi-roam-vite`. Reload the Pi page once after installation.
 2. Open a session in a **trusted local Vite project** with its dependencies already installed.
 3. Ask the agent: **“Create a Vite panel for this session and open it beside the conversation without starting it.”**
-4. If **Lancement** appears, choose a [launch profile](#launch-profiles). Click **Démarrer Vite** and wait for **En ligne**. Edit a source file to see the preview update.
-5. Optional: check **Ouvrir sur le réseau** and [scan the QR code](#preview-on-a-phone-or-tablet) from a phone on the same network.
+4. If **Launch profile** appears, choose a [launch profile](#launch-profiles). Click **Start Vite** and wait for **Running**. Edit a source file to see the preview update.
+5. Optional: check **Share on the network** and [scan the QR code](#preview-on-a-phone-or-tablet) from a phone on the same network.
 
 Creating a panel without starting it leaves the server idle. Closing the panel keeps the server running; deleting the Thing or unloading the plugin stops the process it manages.
 
@@ -20,9 +22,17 @@ Creating a panel without starting it leaves the server idle. Closing the panel k
 
 **Upgrading from 0.2:** The plugin ID changed in 0.3. Before upgrading, note each panel’s folder, port and LAN setting, then stop its server. Install the new plugin and recreate the panels. The new ID does not automatically inherit existing Things. See the [changelog](CHANGELOG.md).
 
+## Vite Dashboard
+
+Click **Servers** in a Vite panel or ask “Create a Vite Dashboard and open it beside this chat.” The dashboard refreshes every three seconds while visible. It lists running projects managed by this plugin across sessions where you can read the original panel, not processes launched manually in a terminal.
+
+Each card shows the folder, launch profile, actual port, uptime and sharing state. Open the original panel or follow the preview link. **QR code** is available for shared servers. Restart or stop individual servers with control and device access. **Stop all** asks for confirmation and only targets the listed instances, never a new or restarted process. Closing a dashboard stops nothing.
+
+Agents can create a dashboard with `edikabe__vite__dashboard__make({})`, then call `edikabe__vite__dashboard__list({ thing })`. The result contains `servers` visible to that agent. Use each server’s `thing` with the server tools below. A person and an agent can have different permissions.
+
 ## Launch profiles
 
-With Vite stopped, **Lancement** lists `dev` and `dev:*` scripts detected in the project’s `package.json`. For example:
+With Vite stopped, **Launch profile** lists `dev` and `dev:*` scripts detected in the project’s `package.json`. For example:
 
 ```json
 {
@@ -37,33 +47,33 @@ With Vite stopped, **Lancement** lists `dev` and `dev:*` scripts detected in the
 | --- | --- |
 | `npm run dev` | The default app, for example `http://127.0.0.1:5173/`. |
 | `npm run dev:debug` | The app at `/?debug=1` in the same panel. The network link and QR code keep `?debug=1` too. |
-| **Vite direct** | Vite with no script arguments. Also used when no profiles are found. |
+| **Run Vite directly** | Vite with no script arguments. Also used when no profiles are found. |
 
-The plugin turns `--open` into the preview URL instead of opening a browser on the server. Your app decides what `debug=1` does. Click **Arrêter** to switch profiles. **Relancer** reuses the saved choice.
+The plugin turns `--open` into the preview URL instead of opening a browser on the server. Your app decides what `debug=1` does. Click **Stop** to switch profiles. **Restart** reuses the saved choice.
 
-**What runs:** the panel reads scripts as Vite launch options, not as shell commands. It starts the project’s Vite CLI directly, without npm lifecycle hooks. It supports direct Vite commands, simple aliases such as `npm run dev -- --open /demo`, and local shortcuts such as `open http://localhost:5173/demo && vite`. The panel controls the host and port, even for `vite --host`. External destinations, arbitrary shell pipelines and unsupported wrappers appear as **non compatible**.
+**What runs:** the panel reads scripts as Vite launch options, not as shell commands. It starts the project’s Vite CLI directly, without npm lifecycle hooks. It supports direct Vite commands, simple aliases such as `npm run dev -- --open /demo`, and local shortcuts such as `open http://localhost:5173/demo && vite`. The panel controls the host and port, even for `vite --host`. External destinations, arbitrary shell pipelines and unsupported wrappers appear as **unsupported**.
 
 ## Configure a project
 
-Stop the server to reveal the settings. Expand the project summary, edit the settings, then click **Démarrer Vite** to save and start in one step. Settings belong to the panel, not the project repository.
+Stop the server to reveal the settings. Expand the project summary, edit the settings, then click **Start Vite** to save and start in one step. Settings belong to the panel, not the project repository.
 
 | Setting | Default | Options |
 | --- | --- | --- |
 | Project folder | Session folder at creation time | Absolute path to a local project. Changing the session folder does not move an existing panel. |
-| Port | Automatic (`0`) | First available port from `5173` to `5192`, or a fixed port in that range. A busy fixed port produces an error. |
+| Preferred port | Automatic (`0`) | Start at `5173` or your preferred port. Skip busy ports, wrapping from `5192` to `5173` once. Each restart tries your preference first. |
 | LAN sharing | Off | Loopback (`127.0.0.1`) plus one private IPv4 address when enabled. |
 
 ### Preview on a phone or tablet
 
-Check **Ouvrir sur le réseau** before starting or while running. Vite stays on `127.0.0.1`. On the host, the panel shows both URLs and generates a QR code locally for the network URL only. Uncheck to disconnect network clients immediately without restarting Vite.
+Check **Share on the network** before starting or while running. Vite stays on `127.0.0.1`. On the host, the panel shows both URLs and generates a QR code locally for the network URL only. Uncheck to disconnect network clients immediately without restarting Vite.
 
-Pi pages opened via localhost or loopback embed the local preview. Other hosts display a QR code and **Ouvrir dans le navigateur** instead of embedding an HTTP frame. Open the link on the same network as the server. On the Vite machine using a domain name, you can explicitly select the local preview.
+Pi pages opened via localhost or loopback embed the local preview. Other hosts display a QR code and **Open in browser** instead of embedding an HTTP frame. Open the link on the same network as the server. On the Vite machine using a domain name, you can explicitly select the local preview.
 
 The panel prefers `en0` (typically Wi-Fi on a Mac) or a wireless `wl*` interface, then a single Ethernet interface. If ambiguous, choose an address; VPNs are not selected automatically. The saved interface and IP are checked again at startup. If the saved address changes, uncheck and recheck to select again.
 
 ## Compatibility
 
-- Tested on macOS with Pi Roam 1.10.0, Node.js 26.15.1 and Vite 8.4.5. The plugin uses `pi.environments` and **This device**, not an SSH machine. Panel controls are currently in French.
+- Tested on macOS with Pi Roam 1.10.0, Node.js 26.15.1 and Vite 8.4.5. The plugin uses `pi.environments` and **This device**, not an SSH machine.
 - Install a Node version compatible with your project’s Vite version. The plugin looks for `node` in `~/.local/share/mise/installs/node/latest/bin`, `/opt/homebrew/bin`, `/usr/local/bin` and `/usr/bin`, in that order. The Mac app’s bundled Node can reject native dependencies, so the plugin uses a separate installation.
 - The plugin runs `node_modules/vite/bin/vite.js` directly from the selected project, looking in parent directories for monorepos. It does not install dependencies or invoke an npm `dev` script. Projects requiring a custom server, HTTPS or shell-specific environment variables may behave differently.
 
@@ -72,7 +82,7 @@ The panel prefers `en0` (typically Wi-Fi on a Mac) or a wireless `wl*` interface
 | Symptom | What to try |
 | --- | --- |
 | The direct link works but the preview is blank after installation | Reload **the Pi page** (`⌘ R` on Mac), not just the iframe. The page needs the updated content security policy. |
-| No preview frame on your phone | This is intentional. Use **Ouvrir dans le navigateur** on the same network. |
+| No preview frame on your phone | This is intentional. Use **Open in browser** on the same network. |
 | A script is missing or disabled | Check that its name is `dev` or starts with `dev:` and that the command matches a [supported profile](#launch-profiles). Stop Vite to change profiles. |
 | Vite not found | Check the folder and install dependencies with the project’s package manager. |
 | Server fails to start | Check the port and Node version. Run Vite in the project terminal for details. The panel intentionally does not relay raw process logs. |
@@ -101,7 +111,7 @@ New panels started with the agent tools use Vite directly. Choose a profile in t
 
 To share a stopped panel, call `networks`, then `configure` with `lan: true` and the selected `binding` ID. Set `lan: false` to clear it.
 
-After a command, check `status.phase`: `idle`, `starting`, `running`, `stopping` or `error`. In automatic mode, `status.url` shows the assigned port.
+After a command, check `status.phase`: `idle`, `starting`, `running`, `stopping` or `error`. `status.url` shows the actual port. `config.port` retains the preference even if a different port was assigned.
 
 ## Development
 

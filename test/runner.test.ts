@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { mkdtemp, rm, symlink, writeFile } from "node:fs/promises";
+import { createServer } from "node:net";
 import { homedir, tmpdir } from "node:os";
 import { test } from "node:test";
 import { openRelay } from "../relay.ts";
@@ -17,7 +18,8 @@ test("concurrent projects have independent ports, previews and lifecycle", async
 		b = new Runner(),
 		other = new Runner();
 	const x = await fixture("alpha"),
-		y = await fixture("beta");
+		y = await fixture("beta"),
+		z = await fixture("gamma");
 	try {
 		await Promise.all([a.run("start", x, ports), b.run("start", y, ports)]);
 		assert.equal(a.status.phase, "running", a.status.detail);
@@ -26,8 +28,10 @@ test("concurrent projects have independent ports, previews and lifecycle", async
 		const html = async (r: Runner) => (await fetch(r.status.url)).text();
 		assert.match(await html(a), /<title>alpha/);
 		assert.match(await html(b), /<title>beta/);
-		await other.run("start", { ...x, port: Number(new URL(a.status.url).port) }, ports);
-		assert.equal(other.status.phase, "error");
+		await other.run("start", { ...z, port: ports[0] }, ports);
+		assert.equal(other.status.phase, "running", other.status.detail);
+		assert.equal(other.status.url, `http://127.0.0.1:${ports[2]}`);
+		assert.match(await html(other), /<title>gamma/);
 		assert.match(await html(a), /<title>alpha/);
 		const pid = a.child?.pid;
 		await a.run("restart", x, ports);
@@ -38,7 +42,7 @@ test("concurrent projects have independent ports, previews and lifecycle", async
 		assert.match(await html(b), /<title>beta/);
 	} finally {
 		await Promise.all([a.dispose(), b.dispose(), other.dispose()]);
-		for (const c of [x, y]) await rm(c.folder, { recursive: true, force: true });
+		for (const c of [x, y, z]) await rm(c.folder, { recursive: true, force: true });
 	}
 });
 test("missing project does not start a child", async () => {
@@ -68,7 +72,7 @@ test("refuse filesystem and home roots including symlink aliases", async () => {
 		for (const folder of ["/", homedir(), `${dir}/alias`]) {
 			const r = new Runner();
 			await r.run("start", { folder, port: 0, lan: false }, ports);
-			assert.match(r.status.detail, /racine/);
+			assert.equal(r.status.detail, "folderRoot");
 			assert.equal(r.child, undefined);
 		}
 	} finally {
@@ -171,6 +175,63 @@ test("dev:debug launches in the frame, never passing --open, and survives restar
 		assert.equal(r.child, undefined);
 	} finally {
 		await r.dispose();
+		await rm(config.folder, { recursive: true, force: true });
+	}
+});
+
+test("skip external listeners, wrap once, and retry the original preference on restart", async () => {
+	const runner = new Runner();
+	const config = { ...(await fixture("port-preference")), port: ports[1] };
+	const first = createServer(),
+		second = createServer();
+	try {
+		await Promise.all(
+			[first, second].map(
+				(s, i) =>
+					new Promise<void>((resolve, reject) => {
+						s.once("error", reject);
+						s.listen(ports[i + 1], "127.0.0.1", resolve);
+					}),
+			),
+		);
+		await runner.run("start", config, ports);
+		assert.equal(runner.status.url, `http://127.0.0.1:${ports[3]}`);
+		await runner.run("restart", config, ports.slice(0, 3));
+		assert.equal(runner.status.url, `http://127.0.0.1:${ports[0]}`);
+		await runner.run("restart", config, ports.slice(1, 3));
+		assert.equal(runner.status.detail, "portUnavailable");
+		assert.equal(runner.child, undefined);
+		await new Promise<void>((resolve) => first.close(() => resolve()));
+		await runner.run("restart", config, ports);
+		assert.equal(runner.status.url, `http://127.0.0.1:${ports[1]}`);
+	} finally {
+		first.close();
+		second.close();
+		await runner.dispose();
+		await rm(config.folder, { recursive: true, force: true });
+	}
+});
+
+test("automatic selection avoids a localhost port occupied only on IPv6", async (t) => {
+	const listener = createServer();
+	const runner = new Runner();
+	const config = await fixture("ipv6");
+	try {
+		try {
+			await new Promise<void>((resolve, reject) => {
+				listener.once("error", reject);
+				listener.listen(ports[0], "::1", resolve);
+			});
+		} catch (e) {
+			if (e instanceof Error && "code" in e && (e.code === "EADDRNOTAVAIL" || e.code === "EAFNOSUPPORT"))
+				return t.skip("No IPv6 loopback");
+			throw e;
+		}
+		await runner.run("start", config, ports);
+		assert.equal(runner.status.url, `http://127.0.0.1:${ports[1]}`);
+	} finally {
+		listener.close();
+		await runner.dispose();
 		await rm(config.folder, { recursive: true, force: true });
 	}
 });

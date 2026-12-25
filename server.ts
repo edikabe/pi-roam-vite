@@ -1,18 +1,31 @@
 import {
 	type Caller,
 	type Ctx,
+	callerKeyOf,
 	contribute,
 	defineFacet,
-	forbidden,
-	invalid,
+	isChordError,
 	type PiRoamPrincipal,
+	type ThingId,
+	ThingPlace,
 	untilAborted,
 	type WorkspaceId,
+	withTicks,
 } from "@earendil-works/pi-roam/v1";
 import { ThisDevice } from "@earendil-works/pi-roam/v1/environments";
 import { Http, OneThing, Things, thingServer } from "@earendil-works/pi-roam/v1/server";
 import { machineAnswer, machineAvailable } from "@earendil-works/pi-roam/v1/server/environments";
-import { Config, empty, ports, Server, type Settings } from "./contract.ts";
+import {
+	Config,
+	Dashboard,
+	empty,
+	type InstanceRow,
+	type OperationArgs,
+	ports,
+	Server,
+	type Settings,
+} from "./contract.ts";
+import { denied, invalidRequest } from "./messages.ts";
 import { bindAddress, interfaces, migrateProject } from "./network.ts";
 import { vite } from "./plugin.ts";
 import { Runner } from "./runner.ts";
@@ -25,13 +38,13 @@ function validate(c: Settings) {
 		try {
 			bindAddress(c);
 		} catch {
-			throw invalid("args", "Choisis une interface privée disponible.");
+			throw invalidRequest("privateInterface");
 		}
-	} else if (c.binding) throw invalid("args", "Le mode local ne prend pas d’interface.");
-	if (c.port !== 0 && !ports.includes(c.port)) throw invalid("args", "Port : 0 ou 5173–5192");
-	if (c.folder && !c.folder.startsWith("/")) throw invalid("args", "Chemin absolu requis");
+	} else if (c.binding) throw invalidRequest("localOnly");
+	if (c.port !== 0 && !ports.includes(c.port)) throw invalidRequest("invalidPort");
+	if (c.folder && !c.folder.startsWith("/")) throw invalidRequest("absolutePath");
 }
-async function check(caller: Caller, workspace: WorkspaceId, ctx: Ctx<PiRoamPrincipal>) {
+async function checkDevice(caller: Caller, workspace: WorkspaceId, ctx: Ctx<PiRoamPrincipal>) {
 	const id = (await ctx.get(OneThing, { kind: ThisDevice.name })).thing.value;
 	if (
 		!id ||
@@ -46,125 +59,194 @@ async function check(caller: Caller, workspace: WorkspaceId, ctx: Ctx<PiRoamPrin
 			),
 		)
 	)
-		throw forbidden("Accès à cette machine requis");
+		throw denied("deviceRequired");
 }
-export default defineFacet((host) => {
-	const runners = new Map<string, Runner>();
-	contribute(host, vite.id("frames"), (self) => {
-		self.contribute(Http, {
-			csp: {
-				"frame-src": [...new Set(["127.0.0.1", ...interfaces().map((i) => i.address)])].flatMap((host) =>
-					ports.map((p) => `http://${host}:${p}`),
-				),
-			},
-		});
-		self.onLive(async (ctx) => {
-			try {
-				await untilAborted(ctx);
-			} finally {
-				await Promise.all([...runners.values()].map((r) => r.dispose()));
+export default server(checkDevice);
+export function server(check: typeof checkDevice) {
+	return defineFacet((host) => {
+		const runners = new Map<ThingId, Runner>();
+		// The registry supplies candidates, never authority. Resolve each panel at its current place for this caller.
+		function dashboard(caller: Caller) {
+			async function target(thing: ThingId, ctx: Ctx<PiRoamPrincipal>) {
+				const runner = runners.get(thing);
+				if (!runner || runner.status.phase !== "running") return;
+				try {
+					const workspace = (await ctx.get(ThingPlace, { thing })).workspace.value;
+					const grants = await (await ctx.get(Things, {})).answerOf(
+						{ workspace, thing, callerKey: callerKeyOf(caller) },
+						ctx,
+					);
+					if (!grants?.ticks.includes("read") || grants.kind !== Server.name) return;
+					const ref = await ctx.get(Server.contract, { workspace, thing });
+					const read = withTicks(ref, "read");
+					if (!read) return;
+					const control = grants.ticks.includes("control") ? withTicks(ref, "control") : undefined;
+					return { workspace, runner, read, control };
+				} catch (error) {
+					if (!isChordError(error, "forbidden")) throw error;
+					return;
+				}
 			}
-		});
-	});
-	thingServer(host, Server, {
-		values: [Project],
-		making: async ({ thing, input, by, workspace }, ctx) => {
-			if (by.kind !== "person" && by.kind !== "agent")
-				throw forbidden("Création réservée aux personnes et agents autorisés");
-			await check(by, workspace, ctx);
-			const c = input.config ?? empty;
-			validate(c);
-			if (input.machine && input.machine !== (await ctx.get(OneThing, { kind: ThisDevice.name })).thing.value)
-				throw invalid("args", "Cette machine n’est pas locale");
-			await Project.start(thing, c, ctx);
-		},
-		deleted: async (thing) => {
-			await runners.get(thing)?.dispose();
-			runners.delete(thing);
-		},
-		implement: ({ self, thing, workspace, caller }) => {
-			const runner = runners.get(thing) ?? new Runner();
-			runners.set(thing, runner);
-			const project = Project.at(self, thing);
-			const state = self.writable(runner.status);
+			return {
+				instances: async (_: unknown, ctx: Ctx<PiRoamPrincipal>) => {
+					const servers: InstanceRow[] = [];
+					for (const thing of runners.keys()) {
+						const hit = await target(thing, ctx);
+						if (!hit || hit.runner.status.phase !== "running") continue;
+						let canControl = !!hit.control;
+						if (canControl) {
+							try {
+								await check(caller, hit.workspace, ctx);
+							} catch (e) {
+								if (!isChordError(e, "forbidden")) throw e;
+								canControl = false;
+							}
+						}
+						if (hit.runner.status.phase !== "running") continue;
+						const { folder, script } = hit.read.config.value;
+						const { url, lanUrl } = hit.runner.status;
+						servers.push({
+							thing,
+							workspace: hit.workspace,
+							startedAt: hit.runner.startedAt,
+							folder,
+							script: script ?? "",
+							url,
+							lanUrl,
+							canControl,
+						});
+					}
+					return { servers: servers.sort((a, b) => a.startedAt - b.startedAt) };
+				},
+				operate: async ({ thing, startedAt, restart }: OperationArgs, ctx: Ctx<PiRoamPrincipal>) => {
+					const hit = await target(thing, ctx);
+					if (!hit?.control) throw invalidRequest("unavailable");
+					await check(caller, hit.workspace, ctx);
+					if (hit.runner.startedAt !== startedAt || hit.runner.status.phase !== "running" || hit.runner.closed)
+						throw invalidRequest("unavailable");
+					await hit.runner.run(restart ? "restart" : "stop", hit.read.config.value, ports);
+					if (restart && hit.runner.status.phase !== "running") throw invalidRequest("unavailable");
+					return null;
+				},
+			};
+		}
+		thingServer(host, Dashboard, { implement: ({ caller }) => dashboard(caller) });
+		contribute(host, vite.id("frames"), (self) => {
+			self.contribute(Http, {
+				csp: {
+					"frame-src": [...new Set(["127.0.0.1", ...interfaces().map((i) => i.address)])].flatMap((host) =>
+						ports.map((p) => `http://${host}:${p}`),
+					),
+				},
+			});
 			self.onLive(async (ctx) => {
-				const sync = () => state.set(runner.status);
-				runner.listeners.add(sync);
-				sync();
 				try {
 					await untilAborted(ctx);
 				} finally {
-					runner.listeners.delete(sync);
+					await Promise.all([...runners.values()].map((r) => r.dispose()));
 				}
 			});
-			const run = (mode: "start" | "stop" | "restart") => async (ctx: Ctx<PiRoamPrincipal>) => {
-				await check(caller, workspace, ctx);
-				await runner.run(mode, project.value.value, ports);
-				return null;
-			};
-			return {
-				scripts: async ({ folder }, ctx) => {
-					await check(caller, workspace, ctx);
-					const rows = await profiles(folder);
-					return {
-						scripts: rows.map(({ name, launch }) => ({
-							name,
-							path: launch?.path ?? "",
-							supported: Boolean(launch),
-						})),
-					};
-				},
-				share: async ({ binding }, ctx) => {
-					await check(caller, workspace, ctx);
-					if (runner.status.phase !== "running" || runner.busy)
-						throw invalid("args", "Attends le démarrage de Vite.");
-					const { folder, port, script } = project.value.value;
-					const next = {
-						folder,
-						port,
-						...(script !== undefined ? { script } : {}),
-						lan: Boolean(binding),
-						...(binding ? { binding } : {}),
-					};
-					validate(next);
-					await runner.share(next, async () => {
-						await project.update(() => next, ctx);
-					});
-					return null;
-				},
-				networks: async (_, ctx) => {
-					await check(caller, workspace, ctx);
-					return { interfaces: interfaces() };
-				},
-				config: () => project.value,
-				status: () => self.derive([state], ([s]) => s),
-				start: run("start"),
-				stop: run("stop"),
-				restart: run("restart"),
-				launch: async (c, ctx) => {
-					await check(caller, workspace, ctx);
-					validate(c);
-					if (!c.folder) throw invalid("args", "Choisis un dossier de projet.");
-					if (runner.busy || runner.child) throw invalid("args", "Vite est déjà actif.");
-					await runner.run("start", c, ports, async () => {
-						await project.update(() => c, ctx);
-					});
-					return null;
-				},
-				configure: async (c, ctx) => {
-					await check(caller, workspace, ctx);
-					validate(c);
-					if (runner.busy || runner.child) throw invalid("args", "Arrête Vite avant de modifier le projet");
-					runner.busy = true;
+		});
+		thingServer(host, Server, {
+			accepts: { 2: {} },
+			values: [Project],
+			making: async ({ thing, input, by, workspace }, ctx) => {
+				if (by.kind !== "person" && by.kind !== "agent") throw denied("cannotCreate");
+				await check(by, workspace, ctx);
+				const c = input.config ?? empty;
+				validate(c);
+				if (input.machine && input.machine !== (await ctx.get(OneThing, { kind: ThisDevice.name })).thing.value)
+					throw invalidRequest("notLocal");
+				await Project.start(thing, c, ctx);
+			},
+			deleted: async (thing) => {
+				await runners.get(thing)?.dispose();
+				runners.delete(thing);
+			},
+			implement: ({ self, thing, workspace, caller }) => {
+				const runner = runners.get(thing) ?? new Runner();
+				runners.set(thing, runner);
+				const project = Project.at(self, thing);
+				const state = self.writable(runner.status);
+				self.onLive(async (ctx) => {
+					const sync = () => state.set(runner.status);
+					runner.listeners.add(sync);
+					sync();
 					try {
-						await project.update(() => c, ctx);
-						runner.report("idle");
-						return null;
+						await untilAborted(ctx);
 					} finally {
-						runner.busy = false;
+						runner.listeners.delete(sync);
 					}
-				},
-			};
-		},
+				});
+				const run = (mode: "start" | "stop" | "restart") => async (ctx: Ctx<PiRoamPrincipal>) => {
+					await check(caller, workspace, ctx);
+					await runner.run(mode, project.value.value, ports);
+					return null;
+				};
+				return {
+					...dashboard(caller),
+					scripts: async ({ folder }, ctx) => {
+						await check(caller, workspace, ctx);
+						const rows = await profiles(folder);
+						return {
+							scripts: rows.map(({ name, launch }) => ({
+								name,
+								path: launch?.path ?? "",
+								supported: Boolean(launch),
+							})),
+						};
+					},
+					share: async ({ binding }, ctx) => {
+						await check(caller, workspace, ctx);
+						if (runner.status.phase !== "running" || runner.busy) throw invalidRequest("waitForVite");
+						const { folder, port, script } = project.value.value;
+						const next = {
+							folder,
+							port,
+							...(script !== undefined ? { script } : {}),
+							lan: Boolean(binding),
+							...(binding ? { binding } : {}),
+						};
+						validate(next);
+						await runner.share(next, async () => {
+							await project.update(() => next, ctx);
+						});
+						return null;
+					},
+					networks: async (_, ctx) => {
+						await check(caller, workspace, ctx);
+						return { interfaces: interfaces() };
+					},
+					config: () => project.value,
+					status: () => self.derive([state], ([s]) => s),
+					start: run("start"),
+					stop: run("stop"),
+					restart: run("restart"),
+					launch: async (c, ctx) => {
+						await check(caller, workspace, ctx);
+						validate(c);
+						if (!c.folder) throw invalidRequest("chooseFolder");
+						if (runner.busy || runner.child) throw invalidRequest("alreadyRunning");
+						await runner.run("start", c, ports, async () => {
+							await project.update(() => c, ctx);
+						});
+						return null;
+					},
+					configure: async (c, ctx) => {
+						await check(caller, workspace, ctx);
+						validate(c);
+						if (runner.busy || runner.child) throw invalidRequest("stopFirst");
+						runner.busy = true;
+						try {
+							await project.update(() => c, ctx);
+							runner.report("idle");
+							return null;
+						} finally {
+							runner.busy = false;
+						}
+					},
+				};
+			},
+		});
 	});
-});
+}

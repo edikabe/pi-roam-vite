@@ -1,6 +1,7 @@
 import { networkInterfaces } from "node:os";
 import { checkValue } from "@earendil-works/pi-roam/v1";
 import { Config, type Settings } from "./contract.ts";
+import { english } from "./messages.ts";
 
 export class NetworkError extends Error {}
 
@@ -27,8 +28,7 @@ export function interfaces(
 export function bindAddress(settings: Pick<Settings, "lan" | "binding">, available = interfaces()) {
 	if (!settings.lan) return "127.0.0.1";
 	const match = available.find((row) => row.id === settings.binding);
-	if (!match)
-		throw new NetworkError("Interface absente ou adresse modifiée. Choisis une interface privée dans les réglages.");
+	if (!match) throw new NetworkError(english("interfaceChanged"));
 	return match.address;
 }
 function validSettings(value: unknown): value is Settings {
