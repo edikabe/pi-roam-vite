@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
-import { mkdtemp, rm, symlink, writeFile } from "node:fs/promises";
+import { existsSync } from "node:fs";
+import { mkdtemp, readFile, rm, symlink, writeFile } from "node:fs/promises";
 import { createServer } from "node:net";
 import { homedir, tmpdir } from "node:os";
 import { test } from "node:test";
@@ -233,5 +234,35 @@ test("automatic selection avoids a localhost port occupied only on IPv6", async 
 		listener.close();
 		await runner.dispose();
 		await rm(config.folder, { recursive: true, force: true });
+	}
+});
+
+test("preview bridge keeps the project config and mode, serves the renderer locally and cleans up on stop", async () => {
+	const project = await fixture("bridge");
+	const runner = new Runner(`${process.cwd()}/package.json`);
+	try {
+		const config = `export default ({mode})=>({plugins:[{name:'project',transformIndexHtml(html){return html.replace('bridge','site-'+mode)}}]})`;
+		await writeFile(`${project.folder}/custom.mjs`, config);
+		await writeFile(
+			`${project.folder}/package.json`,
+			JSON.stringify({ scripts: { "dev:mock": "vite --config custom.mjs --mode mock" } }),
+		);
+		await runner.run("start", { ...project, script: "dev:mock" }, ports);
+		assert.equal(runner.status.phase, "running");
+		const url = runner.status.url;
+		const html = await (await fetch(url)).text();
+		assert.match(html, /<title>site-mock/);
+		assert.match(html, /__edikabe_vite__\/bridge.js/);
+		const source = await (await fetch(`${url}/__edikabe_vite__/bridge.js`)).text();
+		assert.match(source, /edikabe.vite.snapshot.v1/);
+		assert.match(await (await fetch(`${url}/__edikabe_vite__/render.js`)).text(), /html2canvas-pro/);
+		const wrapper = runner.child?.spawnargs.find((arg) => arg.endsWith("/preview.mjs"));
+		assert.ok(wrapper);
+		await runner.run("stop", project, ports);
+		assert.equal(existsSync(wrapper), false);
+		assert.equal(await readFile(`${project.folder}/custom.mjs`, "utf8"), config);
+	} finally {
+		await runner.dispose();
+		await rm(project.folder, { recursive: true, force: true });
 	}
 });

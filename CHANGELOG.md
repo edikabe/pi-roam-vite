@@ -1,5 +1,10 @@
 # Changelog
 
+## [Unreleased]
+
+- **English:** Select a rectangle directly in the integrated preview and attach its PNG to the draft without sharing the screen.
+- **Français :** Sélectionne un rectangle directement dans l’aperçu intégré et joins le PNG au brouillon sans partager l’écran.
+
 ## [0.6.0]
 
 - **English:** Open Vite Dashboard or choose **Servers** in any preview. See accessible running instances, open their panels, show network QR codes and restart or stop them. Stopping all requires confirmation.

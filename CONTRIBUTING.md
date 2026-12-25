@@ -34,6 +34,7 @@ Create panels for two test projects. Check both previews and hot updates. Stop o
 - `server.ts`: machine permissions, per-panel storage and allowed frame origins.
 - `scripts.ts`: discover and interpret Vite launch profiles without a shell.
 - `network.ts`, `relay.ts`, `share.ts`: LAN interfaces, forwarding and client preview selection.
+- `preview-bridge.ts`, `capture.ts` and `selection.tsx`: test direct selection over the live preview, cancellation, cropping and attaching twice without sending.
 - `dashboard.tsx` and `test/dashboard.test.ts`: active servers, per-panel permissions and stale action checks.
 - `runner.ts`: CLI discovery, port reservations and process lifecycle.
 - `web.tsx`: preview, settings and blocked-frame diagnostics.

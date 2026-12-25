@@ -22,6 +22,12 @@ Creating a panel without starting it leaves the server idle. Closing the panel k
 
 **Upgrading from 0.2:** The plugin ID changed in 0.3. Before upgrading, note each panel’s folder, port and LAN setting, then stop its server. Install the new plugin and recreate the panels. The new ID does not automatically inherit existing Things. See the [changelog](CHANGELOG.md).
 
+## Add a preview region to a draft
+
+Open the integrated preview beside one conversation with attachments enabled. Click **Select area**, then drag a rectangle directly over the preview. The image freezes in place; the app keeps running behind it. Drag a corner to resize or draw again. **Add to chat** attaches just the selected PNG to the draft, without sending a message. Press Escape or **Cancel** to discard it. No screen sharing, clipboard or file picker is involved.
+
+Restart servers created before this feature. The Vite CLI loads a temporary development configuration outside the project. It delegates to the original configuration and adds a small preview script. On request, the script uses `html2canvas-pro` from the plugin to render the visible page locally. No install or edits in the project. This is not a pixel-perfect screen capture: some CSS, cross-origin resources, embedded frames and WebGL scenes may look different or be missing. Check the frozen preview before confirming. The integration relies on Pi’s conversation drop zone.
+
 ## Vite Dashboard
 
 Click **Servers** in a Vite panel or ask “Create a Vite Dashboard and open it beside this chat.” The dashboard refreshes every three seconds while visible. It lists running projects managed by this plugin across sessions where you can read the original panel, not processes launched manually in a terminal.

@@ -1,3 +1,4 @@
+import { pluginFile } from "@earendil-works/chord/plugins";
 import {
 	type Caller,
 	type Ctx,
@@ -61,8 +62,8 @@ async function checkDevice(caller: Caller, workspace: WorkspaceId, ctx: Ctx<PiRo
 	)
 		throw denied("deviceRequired");
 }
-export default server(checkDevice);
-export function server(check: typeof checkDevice) {
+export default server(checkDevice, () => pluginFile("package.json"));
+export function server(check: typeof checkDevice, manifest?: () => string) {
 	return defineFacet((host) => {
 		const runners = new Map<ThingId, Runner>();
 		// The registry supplies candidates, never authority. Resolve each panel at its current place for this caller.
@@ -164,7 +165,7 @@ export function server(check: typeof checkDevice) {
 				runners.delete(thing);
 			},
 			implement: ({ self, thing, workspace, caller }) => {
-				const runner = runners.get(thing) ?? new Runner();
+				const runner = runners.get(thing) ?? new Runner(manifest?.());
 				runners.set(thing, runner);
 				const project = Project.at(self, thing);
 				const state = self.writable(runner.status);

@@ -10,6 +10,7 @@ import type { Settings } from "./contract.ts";
 import { type Detail, english, invalidRequest, type Phase } from "./messages.ts";
 import { bindAddress, interfaces, NetworkError } from "./network.ts";
 
+import { previewConfig } from "./preview-bridge.ts";
 import { openRelay } from "./relay.ts";
 
 import { profiles } from "./scripts.ts";
@@ -55,6 +56,10 @@ function cli(folder: string) {
 	}
 }
 export class Runner {
+	private readonly manifest: string | undefined;
+	constructor(manifest?: string) {
+		this.manifest = manifest;
+	}
 	child?: ChildProcess;
 	startedAt = 0;
 	listeners = new Set<() => void>();
@@ -169,22 +174,29 @@ export class Runner {
 			}
 			const url = `http://${host}:${port}${launch.path}`;
 			let failure: Detail = "viteExited";
+			let bridge: ReturnType<typeof previewConfig>;
 			const p = (() => {
 				try {
-					return spawn(node, [script, ...launch.args, "--host", host, "--port", String(port), "--strictPort"], {
-						cwd: folder,
-						// Project output may contain credentials. Never broadcast it through shared state.
-						stdio: "ignore",
-						env: {
-							HOME: homedir(),
-							PATH: `${dirname(node)}:${process.env.PATH ?? "/usr/bin:/bin"}`,
-							NODE_ENV: "development",
-							BROWSER: "none",
-							...(settings.script ? { npm_lifecycle_event: settings.script } : {}),
-							NO_COLOR: "1",
+					bridge = this.manifest ? previewConfig(script, folder, launch.args, this.manifest) : undefined;
+					return spawn(
+						node,
+						[script, ...(bridge?.args ?? launch.args), "--host", host, "--port", String(port), "--strictPort"],
+						{
+							cwd: folder,
+							// Project output may contain credentials. Never broadcast it through shared state.
+							stdio: "ignore",
+							env: {
+								HOME: homedir(),
+								PATH: `${dirname(node)}:${process.env.PATH ?? "/usr/bin:/bin"}`,
+								NODE_ENV: "development",
+								BROWSER: "none",
+								...(settings.script ? { npm_lifecycle_event: settings.script } : {}),
+								NO_COLOR: "1",
+							},
 						},
-					});
+					);
 				} catch (error) {
+					bridge?.cleanup();
 					reserved.delete(port);
 					throw error;
 				}
@@ -196,6 +208,7 @@ export class Runner {
 				failure = "nodeFailed";
 			});
 			p.once("close", () => {
+				bridge?.cleanup();
 				this.unshare();
 				reserved.delete(port);
 				this.child = undefined;

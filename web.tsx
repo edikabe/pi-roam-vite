@@ -7,6 +7,7 @@ import { Dashboard, Overview, Preview, ports, Server } from "./contract.ts";
 import { DashboardPage, ServerList } from "./dashboard.tsx";
 import { messages, statusText } from "./messages.ts";
 import { usePanelAction } from "./panel-action.ts";
+import { Capture } from "./selection.tsx";
 import { liveLink, preferred, previewMode } from "./share.ts";
 export default defineFacet((_host, self) => {
 	thingPage(self, Server, {
@@ -31,6 +32,7 @@ function Screen({ held }: ThingViewProps<typeof Server, ["status", "config"]>) {
 	const name = config.folder.split("/").filter(Boolean).pop() || "Vite";
 	const control = held.can.control;
 	const action = usePanelAction(held);
+	const frame = useRef<HTMLDivElement>(null);
 	const settings = useRef<HTMLFormElement>(null);
 	const [folderDraft, setFolderDraft] = useState<string>();
 	const folder = folderDraft ?? config.folder;
@@ -199,6 +201,7 @@ function Screen({ held }: ThingViewProps<typeof Server, ["status", "config"]>) {
 							) : (
 								<small>{t("noAddresses")}</small>
 							))}
+						{!overview && live && inline && <Capture key={`${revision}:${url}`} frame={frame} />}
 						{live && inline && <Button onClick={() => reload((v) => v + 1)}>{t("refresh")}</Button>}
 					</div>
 					<ErrorLine text={action.error ?? lookup.error} />
@@ -313,7 +316,11 @@ function Screen({ held }: ThingViewProps<typeof Server, ["status", "config"]>) {
 							</button>
 						</div>
 					)}
-					{live && inline && <SiteFrame key={`${revision}:${url}`} url={url} name={name} />}
+					{live && inline && (
+						<div ref={frame} style={{ position: "relative", display: "flex", flex: 1, minHeight: "50vh" }}>
+							<SiteFrame key={`${revision}:${url}`} url={url} name={name} />
+						</div>
+					)}
 				</div>
 			</div>
 		</>

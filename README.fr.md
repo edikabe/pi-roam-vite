@@ -22,6 +22,12 @@ Créer un panneau sans le démarrer laisse le serveur à l’arrêt. Fermer le p
 
 **Mise à jour depuis la version 0.2 :** l’identifiant du plugin a changé en 0.3. Avant de mettre à jour, note le dossier, le port et le réglage de partage de chaque panneau, puis arrête son serveur. Installe le nouveau plugin et recrée les panneaux. Le nouvel identifiant ne récupère pas automatiquement les objets existants. Consulte le [journal des modifications](CHANGELOG.md).
 
+## Joindre une zone de l’aperçu au brouillon
+
+Ouvre l’aperçu intégré à côté d’une seule conversation avec les pièces jointes activées. Clique sur **Sélectionner une zone**, puis trace un rectangle directement sur l’aperçu. L’image se fige sur place ; l’application continue de tourner derrière. Ajuste un coin ou retrace la zone. **Ajouter au chat** joint uniquement le PNG sélectionné au brouillon, sans envoyer le message. Utilise Échap ou **Annuler** pour abandonner. Aucun partage d’écran, presse-papiers ou import de fichier.
+
+Relance les serveurs démarrés avant cette évolution. La CLI de Vite charge une configuration de développement temporaire en dehors du projet. Elle reprend la configuration d’origine et ajoute un petit script à l’aperçu. Sur demande, celui-ci utilise `html2canvas-pro` fourni par le plugin pour reproduire localement la partie visible de la page. Aucun fichier à modifier ni dépendance à installer dans le projet. Certains styles, ressources externes, cadres intégrés et scènes WebGL peuvent être absents ou différer de l’original. Vérifie l’aperçu figé avant de confirmer. L’intégration dépend de la zone de dépôt de la conversation Pi.
+
 ## Tableau de bord Vite
 
 Clique sur **Serveurs** dans un panneau Vite ou demande « Crée un tableau de bord Vite et ouvre-le à côté du chat ». Lorsqu’il est visible, il s’actualise toutes les trois secondes. Il liste les serveurs démarrés par le plugin dans les sessions où tu peux lire le panneau d’origine, pas les processus lancés manuellement dans un terminal.

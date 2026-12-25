@@ -4,8 +4,11 @@ import { BACKGROUND_CONTEXT as context } from "@earendil-works/pi-roam/v1";
 import { ids } from "@earendil-works/pi-roam/v1/testing";
 import { pageStandIns, standIn, standInValue } from "@earendil-works/pi-roam/v1/testing/page";
 import { PageView, usePageView } from "@earendil-works/pi-roam/v1/web";
+import { AttachDrop } from "@earendil-works/pi-roam/v1/web/transcript";
+import { attach, destination } from "../capture.ts";
 import { Dashboard, empty, type OperationArgs, Overview, Preview, Server } from "../contract.ts";
 import { invalidRequest } from "../messages.ts";
+import { Capture } from "../selection.tsx";
 import viteWeb from "../web.tsx";
 
 function Page() {
@@ -161,6 +164,98 @@ test("dashboard localizes live, links to previews, and confirms only the origina
 			],
 		);
 		assert.deepEqual(page.errors, []);
+	} finally {
+		await page.close(context);
+	}
+});
+
+test("in-place selection is localized and cancellation leaves the composer untouched", async () => {
+	const pi = ids.workspace("pi");
+	const frame = { current: document.createElement("div") };
+	const page = await pageStandIns(
+		{
+			tree: { workspace: pi, kind: ids.kind("pi.things.pi"), name: "Root" },
+			builtIns: ["things", "transcript", "mentions", "preferences"],
+			facets: [{ name: "edikabe.vite", facet: viteWeb }],
+			address: `/w/${pi}`,
+		},
+		context,
+	);
+	try {
+		const files: File[] = [];
+		page.render(
+			<div data-coding-session="one">
+				<AttachDrop
+					to={{
+						current: {
+							attach: (items) => files.push(...items),
+							fill: () => assert.fail(),
+							insert: () => assert.fail(),
+							quote: () => assert.fail(),
+						},
+					}}
+				>
+					<div data-composer-field="">Draft</div>
+				</AttachDrop>
+				<Capture frame={frame} />
+				<div ref={frame}>
+					<iframe src="http://127.0.0.1:5173" title="Preview" />
+				</div>
+			</div>,
+		);
+		const { screen, user } = page;
+		const button = await screen.findByRole("button", { name: "Select area" });
+		await user.click(button);
+		await screen.findByText("Preparing preview…");
+		assert.ok(frame.current.querySelector("canvas"));
+		assert.equal(screen.queryByRole("dialog"), null);
+		page.behavior.setLanguage("fr");
+		await screen.findByText("Préparation de l’aperçu…");
+		await user.keyboard("{Escape}");
+		assert.equal(frame.current.querySelector("canvas"), null);
+		const field = destination(frame.current);
+		assert.equal(field?.textContent, "Draft");
+		const file = new File(["sample"], "capture.png", { type: "image/png" });
+		const transfer = Object.getOwnPropertyDescriptor(globalThis, "DataTransfer");
+		try {
+			if (typeof DataTransfer === "undefined")
+				Object.defineProperty(globalThis, "DataTransfer", {
+					configurable: true,
+					value: class {
+						files: File[] = [];
+						types = ["Files"];
+						getData() {
+							return "";
+						}
+						items = { add: (file: File) => this.files.push(file) };
+					},
+				});
+			assert.equal(attach(frame.current, field, file), true);
+			assert.equal(attach(frame.current, field, file), true);
+			field?.remove();
+			assert.equal(attach(frame.current, field, file), false);
+			assert.deepEqual(files, [file, file]);
+			assert.equal(field?.textContent, "Draft");
+		} finally {
+			if (!transfer) Reflect.deleteProperty(globalThis, "DataTransfer");
+		}
+		// The SDK's transcript, unlike Vite, lacks a French dropFiles string.
+		assert.deepEqual(
+			page.errors.filter(
+				(e) =>
+					!(
+						typeof e === "object" &&
+						e !== null &&
+						"kind" in e &&
+						"namespace" in e &&
+						"key" in e &&
+						e.kind === "fallback" &&
+						e.namespace === "pi.transcript" &&
+						e.key === "dropFiles"
+					),
+			),
+			[],
+		);
 	} finally {
 		await page.close(context);
 	}
