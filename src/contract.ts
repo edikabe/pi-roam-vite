@@ -69,22 +69,27 @@ const ServerV2 = vite.thing("server", {
 		},
 	},
 });
-export const Server = ServerV2.evolve((e) =>
-	e.addMembers({ methods: dashboardMethods }).changeTick("control", {
-		gives: [
-			"read",
-			"start",
-			"stop",
-			"restart",
-			"configure",
-			"launch",
-			"networks",
-			"share",
-			"scripts",
-			"instances",
-			"operate",
-		],
-	}),
+const controls = [
+	"read",
+	"start",
+	"stop",
+	"restart",
+	"configure",
+	"launch",
+	"networks",
+	"share",
+	"scripts",
+	"instances",
+	"operate",
+] as const;
+const ServerV3 = ServerV2.evolve((e) =>
+	e.addMembers({ methods: dashboardMethods }).changeTick("control", { gives: controls }),
+);
+export const Server = ServerV3.evolve((e) =>
+	e
+		.addMembers({ state: { isDemo: bool() }, methods: { demo: method() } })
+		.changeTick("read", { gives: ["status", "config", "isDemo"] })
+		.changeTick("control", { gives: [...controls, "demo"] }),
 );
 export const ServerId = str<IdOf<typeof Server>>();
 

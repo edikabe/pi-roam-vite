@@ -1,5 +1,27 @@
 # Changelog
 
+## [1.1.0] — 2026-12-26
+
+### English
+
+- **Try Alto** launches the interactive demo from the README. No project folder or manual dependency installation is needed. Each panel gets a temporary copy with sharing off. Restart keeps the copy; Stop removes it and restores your settings.
+- **Add to draft** replaces Send. It attaches the annotated PNG and returns focus to the chat without changing your text or sending a message. Clicking an AI suggestion still sends the prompt, screenshot and current draft immediately.
+- The selection toolbar hides network controls without resizing the preview or interrupting sharing. **QR code** opens a larger code on demand beside **Copy link**.
+- A progress indicator names the model analyzing the crop. Captures preserve the proportions of the preview and reproduce modal dialogs, backdrops and web fonts more faithfully.
+- The plugin sources now live in `src/` and supporting documentation in `docs/`. The public `./contract` export is unchanged.
+
+**Upgrade:** Stop active servers before updating and restart them afterwards. Existing settings need no migration. See the [upgrade guide](docs/guide.md#upgrades).
+
+### Français
+
+- **Essayer Alto** lance la démo interactive du README. Aucun dossier à choisir ni dépendance à installer manuellement. Chaque panneau dispose d’une copie temporaire, partage désactivé. **Relancer** conserve la copie ; **Arrêter** la supprime et rétablit tes réglages.
+- **Ajouter au brouillon** remplace **Envoyer**. Le plugin joint le PNG annoté et replace le curseur dans le chat sans modifier ton texte ni envoyer de message. Un clic sur une suggestion IA envoie toujours immédiatement la consigne, la capture et le brouillon actuel.
+- La barre de sélection masque les commandes réseau sans redimensionner l’aperçu ni interrompre le partage. Le bouton **QR code**, à côté de **Copier le lien**, affiche le code en grand à la demande.
+- Un indicateur affiche le nom du modèle qui analyse la zone. La capture conserve les proportions de l’aperçu et restitue plus fidèlement les fenêtres modales, leur arrière-plan et les polices web.
+- Les sources du plugin se trouvent désormais dans `src/` et la documentation complémentaire dans `docs/`. L’export public `./contract` reste inchangé.
+
+**Mise à jour :** arrête les serveurs actifs avant la mise à jour et relance-les ensuite. Aucune migration des réglages n’est nécessaire. Consulte le [guide de mise à jour](docs/guide.fr.md#mises-à-jour).
+
 ## [1.0.0] — 2026-12-26
 
 **English:** First stable release, including all changes since 0.5.1. Existing project settings remain compatible. Stop active previews before updating and restart them afterwards.

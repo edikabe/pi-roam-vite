@@ -27,6 +27,8 @@ Pour partager un panneau arrêté, appelle `networks`, puis `configure` avec `la
 
 Après une commande, vérifie `status.phase` : `idle`, `starting`, `running`, `stopping` ou `error`. `status.url` indique le port réellement utilisé. `config.port` conserve le port préféré, même si un autre port a été attribué.
 
+Pendant la démo Alto, `config` décrit la copie temporaire. `restart` la conserve ; `stop` la supprime et rétablit les réglages enregistrés.
+
 ## Lister les serveurs actifs
 
 Type d’objet : `edikabe.vite.dashboard`. Les droits de l’agent peuvent différer des tiens. La liste ne contient que les serveurs auxquels il a accès.

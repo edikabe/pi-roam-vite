@@ -3,15 +3,18 @@ import {
 	AppsIcon,
 	ArrowBackIcon,
 	BoltIcon,
+	CloseIcon,
 	ComputerIcon,
 	ErrorIcon,
 	ErrorLine,
 	FolderOpenIcon,
+	ImageIcon,
 	InfoIcon,
 	LanIcon,
 	LinkIcon,
 	MonitoringIcon,
 	OpenInNewIcon,
+	Popover,
 	RefreshIcon,
 	RestartAltIcon,
 	SettingsEthernetIcon,
@@ -40,7 +43,13 @@ export default defineFacet((_host, self) => {
 		title: messages.message("title"),
 		icon: MonitoringIcon,
 		views: [
-			{ id: Preview, title: messages.message("view"), area: "main", component: Screen, read: ["status", "config"] },
+			{
+				id: Preview,
+				title: messages.message("view"),
+				area: "main",
+				component: Screen,
+				read: ["status", "config", "isDemo"],
+			},
 		],
 	});
 	thingPage(self, Dashboard, {
@@ -51,29 +60,33 @@ export default defineFacet((_host, self) => {
 	self.contribute(Translations, messages.translations);
 });
 
-function Screen({ held }: ThingViewProps<typeof Server, ["status", "config"]>) {
+function Screen({ held }: ThingViewProps<typeof Server, ["status", "config", "isDemo"]>) {
 	const { t, locale } = useMessages(messages);
 	const { phase, url, lanUrl, detail } = held.data.status;
-	const config = held.data.config;
+	const { config, isDemo } = held.data;
 	const name = config.folder.split("/").filter(Boolean).pop() || "Vite";
 	const control = held.can.control;
 	const action = usePanelAction(held);
 	const frame = useRef<HTMLDivElement>(null);
+	const controls = useRef<HTMLDivElement>(null);
+	const [selecting, setSelecting] = useState(false);
 
 	const [folderDraft, setFolderDraft] = useState<string>();
 	const folder = folderDraft ?? config.folder;
+	const [portDraft, setPortDraft] = useState<number>();
 	const [selected, selectScript] = useState<string>();
 	const [catalog, setCatalog] = useState<{
 		folder: string;
 		scripts: { name: string; path: string; supported: boolean }[];
 	}>();
 	useEffect(() => {
-		if (phase === "running") {
+		if (phase === "running" && !isDemo) {
+			setPortDraft(undefined);
 			setFolderDraft(undefined);
 			selectScript(undefined);
 			setCatalog(undefined);
 		}
-	}, [phase]);
+	}, [phase, isDemo]);
 	const lookup = usePanelAction(held);
 	const query = useEffectEvent((folder: string) =>
 		control ? lookup.overlap((ctx) => control.scripts({ folder }, ctx)) : undefined,
@@ -163,7 +176,7 @@ function Screen({ held }: ThingViewProps<typeof Server, ["status", "config"]>) {
 		));
 	const showServers = overview && !!control;
 	return (
-		<div className={styles.panel} lang={locale ?? "en"}>
+		<div className={styles.panel} lang={locale ?? "en"} data-preview={live && inline && !showServers}>
 			{showServers && (
 				<ServerList
 					control={control}
@@ -174,8 +187,8 @@ function Screen({ held }: ThingViewProps<typeof Server, ["status", "config"]>) {
 					}
 				/>
 			)}
-			<div className={styles.screen} data-live={live} hidden={showServers}>
-				<header className={styles.header}>
+			<div className={styles.screen} ref={controls} data-live={live} hidden={showServers}>
+				<header className={styles.header} inert={selecting}>
 					<div className={styles.identity}>
 						<Brand />
 						<div className={styles.name}>
@@ -185,7 +198,11 @@ function Screen({ held }: ThingViewProps<typeof Server, ["status", "config"]>) {
 									{statusText(t, phase)}
 								</output>
 							</div>
-							{live && config.script && <code className={styles.command}>npm run {config.script}</code>}
+							{isDemo ? (
+								<small>{t("demoActive")}</small>
+							) : (
+								live && config.script && <code className={styles.command}>npm run {config.script}</code>
+							)}
 						</div>
 					</div>
 					<div className={styles.row}>
@@ -209,7 +226,7 @@ function Screen({ held }: ThingViewProps<typeof Server, ["status", "config"]>) {
 									pending={action.pending}
 									onClick={() => {
 										setChoices(null);
-										setDraft(undefined);
+										if (!isDemo) setDraft(undefined);
 										action.run((ctx) => control.stop(ctx));
 									}}
 								>
@@ -259,7 +276,7 @@ function Screen({ held }: ThingViewProps<typeof Server, ["status", "config"]>) {
 									spellCheck={false}
 									autoComplete="off"
 									placeholder={t("folderPlaceholder")}
-									defaultValue={config.folder}
+									defaultValue={folder}
 									onChange={(e) => {
 										setFolderDraft(e.target.value.trim());
 										selectScript(undefined);
@@ -288,7 +305,11 @@ function Screen({ held }: ThingViewProps<typeof Server, ["status", "config"]>) {
 									</select>
 								</Field>
 								<Field label={t("port")} icon={<SettingsEthernetIcon />} select>
-									<select name="port" defaultValue={config.port}>
+									<select
+										name="port"
+										value={portDraft ?? config.port}
+										onChange={(e) => setPortDraft(Number(e.target.value))}
+									>
 										<option value={0}>{t("automatic")}</option>
 										{ports.map((n) => (
 											<option key={n} value={n}>
@@ -322,9 +343,25 @@ function Screen({ held }: ThingViewProps<typeof Server, ["status", "config"]>) {
 						</footer>
 					</form>
 				)}
+				{control && stopped && (
+					<div className={styles.demo}>
+						<small>{t("demoHint")}</small>
+						<Action
+							tone="accent"
+							iconStart={<ImageIcon />}
+							disabled={action.pending}
+							onClick={() => {
+								setChoices(null);
+								action.run((ctx) => control.demo(ctx));
+							}}
+						>
+							{t("tryDemo")}
+						</Action>
+					</div>
+				)}
 				{live && (
 					<>
-						<div className={styles.toolbar}>
+						<div className={styles.toolbar} inert={selecting}>
 							{inline && (
 								<a href={url} target="_blank" rel="noreferrer" className={styles.address}>
 									<ComputerIcon />
@@ -343,19 +380,19 @@ function Screen({ held }: ThingViewProps<typeof Server, ["status", "config"]>) {
 										<Capture
 											key={`${revision}:${url}`}
 											frame={frame}
+											controls={controls}
+											onSelecting={setSelecting}
 											project={name}
 											profile={config.script ?? ""}
 										/>
 									)}
 								</>
 							)}
+							{/* Keep the inert toolbar's height stable for capture, but dismiss its portaled QR. */}
+							{inline && shared && !showServers && (
+								<ShareLink key={`${lanUrl}:${selecting}`} url={lanUrl} compact />
+							)}
 						</div>
-						{inline && shared && (
-							<div className={styles.lan}>
-								<ShareLink key={lanUrl} url={lanUrl} />
-								<QRCodeSVG value={lanUrl} size={116} marginSize={4} level="M" title={t("phoneQr")} />
-							</div>
-						)}
 						{!inline && (
 							<section className={styles.remote}>
 								{mode === "external" ? (
@@ -380,14 +417,18 @@ function Screen({ held }: ThingViewProps<typeof Server, ["status", "config"]>) {
 								</Action>
 							</div>
 						)}
-						{inline && (
-							<div className={styles.frame} ref={frame}>
-								<SiteFrame key={`${revision}:${url}`} url={url} name={name} />
-							</div>
-						)}
 					</>
 				)}
 			</div>
+			{live && inline && (
+				<div className={styles.frame} ref={frame} hidden={showServers}>
+					<SiteFrame
+						key={`${revision}:${url}`}
+						url={isDemo ? `${url}?lang=${locale?.startsWith("fr") ? "fr" : "en"}` : url}
+						name={name}
+					/>
+				</div>
+			)}
 		</div>
 	);
 }
@@ -431,11 +472,11 @@ function SiteFrame({ url, name }: { url: string; name: string }) {
 	);
 }
 
-function ShareLink({ url }: { url: string }) {
+function ShareLink({ url, compact = false }: { url: string; compact?: boolean }) {
 	const { t } = useMessages(messages);
 	const [notice, setNotice] = useState<"copied" | "copyFailed">();
 	return (
-		<div className={styles.row}>
+		<div className={compact ? styles.lan : styles.row}>
 			<span className={styles.muted}>{t("network")}</span>
 			<a className={styles.address} href={url} target="_blank" rel="noreferrer">
 				{url}
@@ -455,7 +496,37 @@ function ShareLink({ url }: { url: string }) {
 			>
 				{t("copy")}
 			</Action>
+			{compact && <PhoneCode url={url} />}
 			{notice && <output>{t(notice)}</output>}
 		</div>
+	);
+}
+
+function PhoneCode({ url }: { url: string }) {
+	const { t } = useMessages(messages);
+	return (
+		<Popover.Root>
+			<Popover.Trigger render={<Action tone="quiet" />}>
+				<svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+					<path fillRule="evenodd" d="M1 1h8v8H1zM3 3v4h4V3zM11 1h8v8h-8zM13 3v4h4V3zM1 11h8v8H1zM3 13v4h4v-4z" />
+					<path d="M11 11h3v3h-3zm5 0h3v5h-3zm-5 5h5v3h-5zm6 1h2v2h-2z" />
+				</svg>
+				{t("qr")}
+			</Popover.Trigger>
+			<Popover.Portal>
+				<Popover.Positioner sideOffset={6}>
+					<Popover.Popup className={styles.phoneCode} aria-label={t("qr")}>
+						<div className={styles.header}>
+							<Popover.Title>{t("qr")}</Popover.Title>
+							<Popover.Close render={<Action tone="quiet" aria-label={t("hideQr")} />}>
+								<CloseIcon />
+							</Popover.Close>
+						</div>
+						<QRCodeSVG value={url} size={208} marginSize={4} level="M" title={t("phoneQr")} />
+						<Popover.Description>{t("networkQr")}</Popover.Description>
+					</Popover.Popup>
+				</Popover.Positioner>
+			</Popover.Portal>
+		</Popover.Root>
 	);
 }

@@ -22,9 +22,10 @@ In **Plugins → Add plugin**, paste this address:
 git:github.com/edikabe/pi-roam-vite
 ```
 
-1. Reload Pi Roam and open a trusted local Vite project with its dependencies installed.
-2. Ask Pi: “Open a Vite panel for this project beside the chat.”
-3. Choose a profile (`dev`, `dev:debug`, etc.) and click **Start Vite**. The preview updates as you edit your code.
+Reload Pi Roam and ask Pi: “Open a Vite panel beside the chat.”
+
+- **No project?** Click [**Try Alto**](docs/guide.md#try-alto) and then **Select area**. Drag a box around the sun and point to it with an arrow. No folder or `npm install` needed.
+- **Your own project?** Choose a trusted local folder with dependencies installed, pick a profile (`dev`, `dev:debug`, etc.) and click **Start Vite**. The preview updates as you edit.
 
 ## Vite Dashboard
 
@@ -33,7 +34,7 @@ Open **Servers** to switch projects, restart a server or stop it.
 ![Two Vite servers with their ports, launch profiles and controls.](docs/screenshots/servers-en.png)
 
 - **Automatic ports.** If your preferred port is busy, the plugin tries the next one.
-- **Mobile testing.** Enable **Share on the network** and scan the QR code on the same Wi-Fi. Use a [trusted network](docs/SECURITY.md): sharing can expose your source code.
+- **Mobile testing.** Enable **Share on the network**, click **QR code** and scan it on the same Wi-Fi. Use a [trusted network](docs/SECURITY.md): sharing can expose your source code.
 
 ## Learn more
 

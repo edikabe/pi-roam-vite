@@ -1,5 +1,6 @@
 /* The pane, not the browser, sets the breakpoints. Keep Pi's theme and type. */
 .panel,
+.phoneCode,
 .board {
 	--ink: var(--semantic-color-text-primary, CanvasText);
 	--muted: var(--semantic-color-text-secondary, GrayText);
@@ -40,9 +41,15 @@
 	flex-direction: column;
 	gap: 12px;
 }
-.screen[data-live="true"] {
-	height: 100%;
+.panel[data-preview="true"] {
+	display: flex;
+	flex-direction: column;
 	min-height: 68vh;
+	gap: 8px;
+}
+.screen[data-live="true"] {
+	position: relative;
+	flex: none;
 	gap: 8px;
 }
 .screen[data-live="false"] {
@@ -68,8 +75,7 @@
 	min-width: 0;
 }
 .header,
-.footer,
-.lan {
+.footer {
 	justify-content: space-between;
 	gap: 12px;
 }
@@ -234,6 +240,19 @@
 }
 
 /* Launch form */
+.demo {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 12px;
+	padding: 14px 20px;
+	border-radius: 14px;
+	background: var(--tint);
+}
+.demo small {
+	flex: 1 1 225px;
+}
+
 .form,
 .card,
 .remote,
@@ -430,14 +449,37 @@
 	font-size: 12px;
 }
 .lan {
-	padding: 8px 12px;
-	border-radius: 12px;
-	background: var(--wash);
+	flex: 1 0 100%;
+	border-top: 1px solid var(--line);
+	padding-top: 4px;
+	gap: 4px 8px;
 }
-.lan > .row {
-	flex: 1 1 210px;
+.toolbar[inert] .lan {
+	opacity: 0;
 }
-.lan > svg,
+.phoneCode {
+	display: grid;
+	gap: 8px;
+	box-sizing: border-box;
+	width: min(236px, 90vw);
+	max-height: var(--available-height, 90vh);
+	overflow: auto;
+	padding: 9px 13px 13px;
+	border: 1px solid var(--line);
+	border-radius: 14px;
+	background: var(--paper);
+	box-shadow: 0 8px 30px #0002;
+}
+.phoneCode :is(h2, p) {
+	font-size: 14px;
+	margin: 0;
+}
+.phoneCode p {
+	color: var(--muted);
+	text-align: center;
+	font-size: 12px;
+}
+.phoneCode > svg,
 .remote > svg {
 	border-radius: 10px;
 	max-width: 100%;
@@ -454,7 +496,7 @@
 .center {
 	justify-content: center;
 }
-.frame {
+.frame:not([hidden]) {
 	display: flex;
 	position: relative;
 	flex: 1;
@@ -471,6 +513,38 @@
 	border: 0;
 	border-radius: 12px;
 	background: var(--paper);
+}
+/* Overlay the controls, never hide the panel or resize the running preview. */
+.captureBar {
+	z-index: 1;
+	position: absolute;
+	inset: 0;
+	overflow: auto;
+	display: flex;
+	flex-wrap: wrap;
+	align-content: safe center;
+	align-items: center;
+	gap: 6px 12px;
+	padding: 6px 10px;
+	border-radius: 12px;
+	background: var(--paper);
+	border: 1px solid var(--line);
+}
+.captureBar > small {
+	flex: 1 1 300px;
+}
+/* Letterbox the frozen bitmap and the selection together on pane resize. */
+.captureLayer {
+	position: absolute;
+	inset: 0;
+	container-type: size;
+	display: grid;
+	grid-template: 100% / 100%;
+	place-items: center;
+	border-radius: 12px;
+	background: var(--paper);
+	overflow: hidden;
+	user-select: none;
 }
 .tools {
 	padding: 0;
@@ -507,9 +581,9 @@
 }
 .tray[data-docked="true"] {
 	width: 100%;
-	height: 100px;
-	align-items: safe center;
-	padding: 5px;
+	padding: 0;
+	border: 0;
+	background: transparent;
 }
 .tray[data-docked="false"] {
 	position: absolute;
@@ -517,6 +591,58 @@
 	max-width: min(96%, 340px);
 	width: max-content;
 	box-shadow: 0 4px 24px #12112638;
+}
+.analysis {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	padding: 6px 10px;
+	border-radius: 10px;
+	background: var(--tint);
+	color: var(--ink);
+	font-size: 13px;
+	line-height: 1.25;
+}
+.analysisText {
+	display: grid;
+	min-width: 0;
+	gap: 2px;
+}
+.analysisText small {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+.spinner {
+	position: relative;
+	display: grid;
+	place-items: center;
+	flex: none;
+	width: 28px;
+	height: 28px;
+	color: var(--violet);
+}
+.spinner svg {
+	width: 16px;
+	height: 16px;
+}
+.spinner::before {
+	content: "";
+	position: absolute;
+	inset: 0;
+	border: 2px solid color-mix(in srgb, currentColor 20%, transparent);
+	border-top-color: currentColor;
+	border-radius: 50%;
+}
+@media (prefers-reduced-motion: no-preference) {
+	.spinner::before {
+		animation: analyzing 850ms linear infinite;
+	}
+}
+@keyframes analyzing {
+	to {
+		transform: rotate(1turn);
+	}
 }
 .ideas {
 	display: grid;
@@ -535,6 +661,10 @@
 	white-space: normal;
 	font-weight: 450;
 	padding: 8px 10px;
+}
+.tray[data-docked="true"] .ideas button {
+	padding-block: 4px;
+	background: var(--paper);
 }
 .ideas svg {
 	color: var(--violet);

@@ -37,6 +37,7 @@ Créez deux Things dans deux projets de test, vérifiez l’aperçu et le rechar
 - `src/vision.ts`, `src/suggestions.ts` et `src/suggestion-ui.tsx` : tester avec un modèle simulé les permissions, l’absence de repli, les réponses périmées et la préservation du brouillon.
 - `src/preview-bridge.ts`, `src/capture.ts`, `src/annotations.ts`, `src/selection.tsx` et `src/delivery.tsx` : tester la sélection, les annotations, l’annulation, l’ajout au brouillon sans envoi et l’envoi unique sur clic d’une suggestion. Ne jamais envoyer de message de test dans une vraie conversation.
 - `src/dashboard.tsx` et `test/dashboard.test.ts` : instances actives, permissions par panneau et rejet des actions périmées.
+- `example/`, `src/demo.ts` : vérifiez la démo Alto, l’isolation des copies temporaires, leur suppression à l’arrêt et la conservation des réglages.
 - `src/runner.ts` : résolution du CLI, réservation de port et cycle de vie du processus.
 - `src/ui.tsx`, `src/panel.module.css` : composants et styles partagés.
 - `src/web.tsx` : vue, réglages et diagnostic des blocages de l’aperçu.

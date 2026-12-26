@@ -19,6 +19,8 @@ test("the same panel localizes settings, status and refusals without losing form
 	const pi = ids.workspace("pi");
 	const thing = ids.thing("project", Server);
 	const config = standInValue(empty);
+	const isDemo = standInValue<boolean>(false);
+	let launches = 0;
 	const status = standInValue({ phase: "error", detail: "nodeMissing", url: "", lanUrl: "" });
 	const page = await pageStandIns(
 		{
@@ -33,9 +35,22 @@ test("the same panel localizes settings, status and refusals without losing form
 					instances: async () => ({ servers: [] }),
 					operate: async () => null,
 					config: () => config.watch(self),
+					isDemo: () => isDemo.watch(self),
+					demo: async () => {
+						launches++;
+						isDemo.set(true);
+						config.set({ ...empty, folder: "/tmp/demo/Alto", script: "dev" });
+						status.set({ phase: "running", url: "http://127.0.0.1:5173", lanUrl: "", detail: "" });
+						return null;
+					},
 					status: () => status.watch(self),
 					start: async () => null,
-					stop: async () => null,
+					stop: async () => {
+						isDemo.set(false);
+						config.set(empty);
+						status.set({ phase: "idle", url: "", lanUrl: "", detail: "" });
+						return null;
+					},
 					restart: async () => null,
 					configure: async () => null,
 					share: async () => null,
@@ -56,6 +71,7 @@ test("the same panel localizes settings, status and refusals without losing form
 		page.render(<Page />);
 		const { screen } = page;
 		await screen.findByText("Node.js not found.");
+		const demo = screen.getByRole("button", { name: "Try Alto" });
 		const port = screen.getByLabelText("Preferred port");
 		const launch = screen.getByLabelText("Launch profile");
 		const form = port.closest("form");
@@ -82,6 +98,41 @@ test("the same panel localizes settings, status and refusals without losing form
 		page.behavior.setLanguage("en-GB");
 		await screen.findByText("Node.js not found.");
 		await screen.findByText("Enter an absolute path.");
+		page.behavior.setLanguage("fr");
+		assert.equal(await screen.findByRole("button", { name: "Essayer Alto" }), demo);
+		await page.user.click(demo);
+		await screen.findByText("Démo · Copie supprimée à l’arrêt");
+		assert.equal(launches, 1);
+		const local = screen.queryByText(/afficher l’aperçu local/);
+		if (local) await page.user.click(local);
+		const iframe = await screen.findByTitle("Alto · Aperçu Vite");
+		assert.match(iframe.getAttribute("src") ?? "", /lang=fr/);
+		page.behavior.setLanguage("en");
+		await screen.findByText("Demo · Copy deleted on stop");
+		assert.match(iframe.getAttribute("src") ?? "", /lang=en/);
+
+		const lanUrl = "http://192.0.2.1:5173";
+		config.set({ folder: "/tmp/demo/Alto", port: 0, script: "dev", lan: true, binding: "en0@192.0.2.1" });
+		status.set({ phase: "running", url: "http://127.0.0.1:5173", lanUrl, detail: "" });
+		await screen.findByText(lanUrl);
+		const qr = "Open the network URL on a phone";
+		assert.ok(!screen.queryByTitle(qr));
+		const qrButton = screen.getByRole("button", { name: "QR code" });
+		await page.user.click(qrButton);
+		await screen.findByTitle(qr);
+		await page.user.click(screen.getByRole("button", { name: "Hide QR code" }));
+		await page.user.click(screen.getByRole("button", { name: "Select area" }));
+		await screen.findByText("Preparing preview…");
+		assert.ok(screen.getByText(lanUrl).closest("[inert]"), "network controls stay behind the selection bar");
+		assert.ok(!screen.queryByTitle(qr), "QR code should be hidden during selection");
+		await page.user.keyboard("{Escape}");
+		assert.ok(!screen.getByText(lanUrl).closest("[inert]"));
+		assert.ok(!screen.queryByTitle(qr));
+		assert.ok(screen.getByRole("button", { name: "QR code" }));
+		assert.equal(screen.getByTitle("Alto · Vite preview"), iframe);
+		await page.user.click(screen.getByRole("button", { name: "Stop" }));
+		await screen.findByDisplayValue("demo");
+		assert.ok(screen.getByDisplayValue("5178"));
 		assert.deepEqual(page.errors, []);
 	} finally {
 		await page.close(context);
@@ -180,6 +231,8 @@ test("dashboard localizes live, links to previews, and confirms only the origina
 test("in-place selection is localized and cancellation leaves the composer untouched", async () => {
 	const pi = ids.workspace("pi");
 	const frame = { current: document.createElement("div") };
+	const controls = { current: document.createElement("div") };
+	const changes: boolean[] = [];
 	const page = await pageStandIns(
 		{
 			tree: { workspace: pi, kind: ids.kind("pi.things.pi"), name: "Root" },
@@ -205,7 +258,9 @@ test("in-place selection is localized and cancellation leaves the composer untou
 				>
 					<div data-composer-field="">Draft</div>
 				</AttachDrop>
-				<Capture frame={frame} />
+				<div ref={controls}>
+					<Capture frame={frame} controls={controls} onSelecting={(active) => changes.push(active)} />
+				</div>
 				<div ref={frame}>
 					<iframe src="http://127.0.0.1:5173" title="Preview" />
 				</div>
@@ -214,13 +269,21 @@ test("in-place selection is localized and cancellation leaves the composer untou
 		const { screen, user } = page;
 		const button = await screen.findByRole("button", { name: "Select area" });
 		await user.click(button);
-		await screen.findByText("Preparing preview…");
+		const preparing = await screen.findByText("Preparing preview…");
+		assert.ok(controls.current.contains(preparing), "capture help must stay above the preview");
 		assert.ok(frame.current.querySelector("canvas"));
 		assert.equal(screen.queryByRole("dialog"), null);
 		page.behavior.setLanguage("fr");
-		await screen.findByText("Préparation de l’aperçu…");
+		assert.equal(await screen.findByText("Préparation de l’aperçu…"), preparing);
 		await user.keyboard("{Escape}");
 		assert.equal(frame.current.querySelector("canvas"), null);
+		assert.deepEqual(changes, [true, false]);
+		await user.click(button);
+		await user.click(await screen.findByRole("button", { name: "Annuler" }));
+		assert.deepEqual(changes, [true, false, true, false]);
+		assert.equal(frame.current.querySelector("canvas"), null);
+		assert.equal(screen.getByRole("button", { name: "Sélectionner une zone" }), button);
+		assert.ok(!button.hasAttribute("disabled"));
 		const field = destination(frame.current);
 		assert.equal(field?.textContent, "Draft");
 		assert.deepEqual(files, []);

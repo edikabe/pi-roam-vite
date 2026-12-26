@@ -22,9 +22,10 @@ Dans **Plugins → Ajouter un plugin**, colle cette adresse :
 git:github.com/edikabe/pi-roam-vite
 ```
 
-1. Recharge Pi Roam et ouvre un projet Vite local de confiance dont les dépendances sont installées.
-2. Demande à Pi : « Ouvre un panneau Vite pour ce projet à côté du chat. »
-3. Choisis ton profil (`dev`, `dev:debug`…) et clique sur **Démarrer Vite**. L’aperçu se met à jour quand tu modifies le code.
+Recharge Pi Roam et demande à Pi : « Ouvre un panneau Vite à côté du chat. »
+
+- **Pas de projet ?** Clique sur [**Essayer Alto**](guide.fr.md#essayer-alto), puis sur **Sélectionner une zone**. Encadre le soleil et pointe-le avec une flèche. Aucun dossier à choisir ni `npm install` à lancer.
+- **Ton propre projet ?** Choisis un dossier local de confiance dont les dépendances sont installées, sélectionne un profil (`dev`, `dev:debug`…) et clique sur **Démarrer Vite**. L’aperçu se met à jour quand tu modifies le code.
 
 ## Tableau de bord Vite
 
@@ -33,7 +34,7 @@ Ouvre **Serveurs** pour passer d’un projet à l’autre, relancer un serveur o
 ![Deux serveurs Vite avec leurs ports, leurs profils et leurs commandes.](screenshots/servers-fr.png)
 
 - **Port automatique.** Si ton port préféré est pris, le plugin essaie le suivant.
-- **Test sur mobile.** Active **Ouvrir sur le réseau** et scanne le QR code depuis le même Wi-Fi. Utilise un [réseau de confiance](SECURITY.fr.md) : le partage peut exposer ton code source.
+- **Test sur mobile.** Active **Ouvrir sur le réseau**, clique sur **QR code** et scanne-le depuis le même Wi-Fi. Utilise un [réseau de confiance](SECURITY.fr.md) : le partage peut exposer ton code source.
 
 ## Pour aller plus loin
 

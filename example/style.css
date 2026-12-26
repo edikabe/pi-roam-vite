@@ -1,0 +1,167 @@
+:root {
+	--paper: #f9f8f2;
+	--ink: #153a3c;
+	--sky: #ffebd4;
+	--sun: #f99a65;
+	--ridge: #e2ac8f;
+	--rock: #bd8273;
+	--hill: #68847d;
+	--lake: #235451;
+	--forest: #153d3f;
+}
+:root[data-night] {
+	--paper: #17243b;
+	--ink: #fff3da;
+	--sky: #203256;
+	--sun: #ffe6aa;
+	--ridge: #7079a6;
+	--rock: #495888;
+	--hill: #3a526e;
+	--lake: #153c50;
+	--forest: #0c2532;
+}
+* {
+	box-sizing: border-box;
+}
+body {
+	margin: 0;
+	color: var(--ink);
+	background: var(--paper);
+	font:
+		14px system-ui,
+		sans-serif;
+}
+header,
+strong,
+button {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+}
+header {
+	padding: 0 4vw;
+	height: 60px;
+}
+strong {
+	font-size: 22px;
+	letter-spacing: -0.7px;
+	margin-right: auto;
+}
+button {
+	cursor: pointer;
+	padding: 11px 18px;
+	border: 0;
+	border-radius: 24px;
+	font:
+		600 14px system-ui,
+		sans-serif;
+	background: var(--ink);
+	color: var(--paper);
+}
+button:focus-visible {
+	outline: 3px solid #e87545;
+	outline-offset: 3px;
+}
+header button {
+	font-size: 13px;
+	padding: 8px 10px;
+	background: transparent;
+	color: var(--ink);
+}
+header button:hover,
+#save[aria-pressed="true"] {
+	background: var(--sky);
+}
+main {
+	position: relative;
+	isolation: isolate;
+	display: flex;
+	align-items: center;
+	min-height: max(300px, calc(100dvh - 60px));
+	padding: 5vw;
+	background: var(--sky);
+}
+.landscape {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	z-index: -1;
+}
+#stars {
+	display: none;
+}
+[data-night] #stars {
+	display: block;
+}
+small {
+	font:
+		700 11px system-ui,
+		sans-serif;
+	text-transform: uppercase;
+	letter-spacing: 2px;
+}
+h1,
+h2 {
+	margin: 12px 0;
+	font:
+		400 clamp(42px, 7vw, 88px) / 1 Georgia,
+		serif;
+	letter-spacing: -0.04em;
+}
+p {
+	font-size: clamp(13px, 1.5vw, 17px);
+	margin: 0 0 28px;
+}
+dialog {
+	color: var(--ink);
+	background: var(--paper);
+	padding: 28px;
+	width: min(390px, 90vw);
+	border-radius: 20px;
+	border: 0;
+}
+dialog::backdrop {
+	background: #102a36a6;
+}
+h2 {
+	font-size: 35px;
+}
+ol {
+	list-style: none;
+	padding: 0;
+	margin: 20px 0;
+}
+li {
+	display: flex;
+	padding: 12px 0;
+	border-top: 1px solid #89958b55;
+}
+b {
+	min-width: 90px;
+}
+@media (max-width: 640px) {
+	header {
+		gap: 2px;
+	}
+	header button {
+		font-size: 12px;
+		padding-inline: 5px;
+	}
+	strong {
+		font-size: 18px;
+		gap: 4px;
+	}
+	main {
+		align-items: flex-start;
+		padding-top: 5vh;
+		min-height: max(440px, calc(100dvh - 60px));
+	}
+	.landscape {
+		top: auto;
+		height: 65%;
+	}
+	p {
+		margin-bottom: 16px;
+	}
+}

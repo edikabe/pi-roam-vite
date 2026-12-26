@@ -7,6 +7,7 @@ import { setTimeout as delay } from "node:timers/promises";
 
 import type { Settings } from "./contract.ts";
 
+import { createDemo } from "./demo.ts";
 import { type Detail, english, invalidRequest, type Phase } from "./messages.ts";
 import { bindAddress, interfaces, NetworkError } from "./network.ts";
 
@@ -61,6 +62,16 @@ export class Runner {
 		this.manifest = manifest;
 	}
 	child?: ChildProcess;
+	private example?: ReturnType<typeof createDemo>;
+	private restarting = false;
+	get demo() {
+		return this.example?.settings;
+	}
+	private clearDemo() {
+		const example = this.example;
+		this.example = undefined;
+		example?.cleanup();
+	}
 	startedAt = 0;
 	listeners = new Set<() => void>();
 	status = { phase: "idle", url: "", lanUrl: "", detail: "" };
@@ -88,7 +99,8 @@ export class Runner {
 		try {
 			this.unshare();
 			this.report("running", "", url);
-			await save();
+			if (this.example) this.example.settings = settings;
+			else await save();
 			if (this.closed || !this.child) return;
 			const lanUrl = settings.lan ? await this.listen(settings, url) : "";
 			this.report("running", "", url, lanUrl);
@@ -124,16 +136,32 @@ export class Runner {
 		await this.halt();
 	}
 	async run(
-		mode: "start" | "stop" | "restart",
-		settings: Settings,
+		mode: "start" | "stop" | "restart" | "demo",
+		saved: Settings,
 		ports: number[],
 		beforeStart?: () => Promise<void>,
 	) {
 		if (this.busy || this.closed) throw invalidRequest("busy");
 		this.busy = true;
 		try {
-			if (mode !== "start") await this.halt();
+			if (mode === "restart" || mode === "stop") {
+				this.restarting = mode === "restart";
+				try {
+					await this.halt();
+				} finally {
+					this.restarting = false;
+				}
+			}
 			if (mode === "stop" || this.child || this.closed) return;
+			if (mode === "demo") {
+				if (!this.manifest) throw new ProjectError("demoMissing");
+				try {
+					this.example = createDemo(this.manifest);
+				} catch {
+					throw new ProjectError("demoMissing");
+				}
+			}
+			const settings = this.demo ?? saved;
 			const launch = settings.script
 				? (await profiles(settings.folder)).find((p) => p.name === settings.script)?.launch
 				: { args: [], path: "" };
@@ -150,7 +178,7 @@ export class Runner {
 			const { folder } = settings;
 			const host = "127.0.0.1";
 			if (!node) throw new ProjectError("nodeMissing");
-			const script = cli(folder);
+			const script = this.example?.cli ?? cli(folder);
 			this.report("starting");
 			const start = settings.port ? ports.indexOf(settings.port) : 0;
 			if (start < 0) throw new ProjectError("portUnavailable");
@@ -212,6 +240,7 @@ export class Runner {
 				this.unshare();
 				reserved.delete(port);
 				this.child = undefined;
+				if (!this.restarting) this.clearDemo();
 				if (this.status.phase === "stopping") this.report("idle");
 				else this.report("error", failure);
 			});
@@ -253,6 +282,7 @@ export class Runner {
 			);
 		} finally {
 			this.busy = false;
+			if (!this.child) this.clearDemo();
 		}
 	}
 }

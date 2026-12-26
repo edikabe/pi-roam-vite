@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="author" content="Edikabe" />
+  <title>Alto · Dolomites</title>
+  <link rel="stylesheet" href="./style.css" />
+  <script type="module" src="./main.js"></script>
+</head>
+<body>
+  <header>
+    <strong><svg width="34" height="25" viewBox="0 0 34 25" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round" aria-hidden="true"><path d="M2 22 13 3l11 19H2ZM18 12l5-7 10 17h-6"/></svg>Alto</strong>
+    <button id="theme" type="button" data-en="Night view" data-fr="Vue de nuit"></button>
+    <button id="save" type="button" aria-pressed="false" data-en="Save" data-fr="Enregistrer"></button>
+  </header>
+  <main>
+    <svg class="landscape" viewBox="0 0 960 420" preserveAspectRatio="none" aria-hidden="true">
+      <rect width="960" height="420" fill="var(--sky)" />
+      <g id="stars" fill="#fff7de"></g>
+      <ellipse id="sun" cx="734" cy="121" rx="78" ry="78" fill="var(--sun)" />
+      <g transform="translate(0 80)">
+        <path fill="var(--ridge)" d="M310 300 488 146l29 18 105-86 55 42 21-7 88 59 174-96v264H310Z"/>
+        <path fill="var(--rock)" d="M348 290 526 178l67 15 98-47 41 13 50-42 45 4L913 45l47 23v272H348Z"/>
+        <path fill="var(--hill)" d="m300 325 133-74 53-18 77-30 78 15 129-42 50 6 140-71v229H300Z"/>
+        <path fill="#376966" d="m255 340 187-60 116-32 106 23 115-45 95-28 86-47v189Z"/>
+        <path fill="var(--lake)" d="M192 340q310-88 508-47l260-50v97Z"/>
+        <path fill="var(--forest)" d="m572 340 196-72 192-59v131Z"/>
+        <path d="M400 340q36-29 133-40t52-23q-100-14-19-24-61 8 26 19 75 13-27 31t-92 37Z" fill="#ffcd96"/>
+        <g fill="var(--forest)" id="pines"></g>
+        <path stroke="var(--ink)" fill="none" stroke-width="2" d="M507 48q9-2 14 4 3-9 13-9m-64 17q7-1 10 3 4-6 10-6m57-37q7 0 10 4 3-6 10-7"/>
+      </g>
+    </svg>
+    <div class="intro">
+      <small data-en="Italy · Trentino" data-fr="Italie · Trentin"></small>
+      <h1>Dolomites</h1>
+      <p data-en="12.4 km · 4 h 30 min · 680 m ascent" data-fr="12,4 km · 4 h 30 · 680 m de dénivelé"></p>
+      <button id="open" type="button"><span data-en="Explore the trail" data-fr="Voir le parcours"></span> <span aria-hidden="true">→</span></button>
+    </div>
+  </main>
+  <dialog aria-labelledby="route">
+    <small data-en="Loop trail · Moderate" data-fr="Boucle · Intermédiaire"></small>
+    <h2 id="route" data-en="The lakes trail" data-fr="Le sentier des lacs"></h2>
+    <ol>
+      <li><b>0 km</b> <span data-en="Pine forest" data-fr="Forêt de pins"></span></li>
+      <li><b data-en="6.2 km" data-fr="6,2 km"></b> <span data-en="Lake overlook" data-fr="Belvédère du lac"></span></li>
+      <li><b data-en="12.4 km" data-fr="12,4 km"></b> <span data-en="Back to the lodge" data-fr="Retour au refuge"></span></li>
+    </ol>
+    <button type="button" id="close" data-en="Close" data-fr="Fermer"></button>
+  </dialog>
+</body>
+</html>

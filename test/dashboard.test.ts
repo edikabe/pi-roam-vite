@@ -20,9 +20,12 @@ test("dashboard checks the source panel across workspaces, rejects stale stops a
 		{
 			name: vite.name,
 			root: fileURLToPath(new URL("../", import.meta.url)),
-			server: server(async () => {
-				if (!allowed) throw denied("deviceRequired");
-			}),
+			server: server(
+				async () => {
+					if (!allowed) throw denied("deviceRequired");
+				},
+				() => `${process.cwd()}/package.json`,
+			),
 		},
 		Dashboard,
 		context,
@@ -69,5 +72,23 @@ test("dashboard checks the source panel across workspaces, rejects stale stops a
 		await k.role(where, thing, party, "editor");
 		await ref.operate!(updated, ctx);
 		assert.deepEqual(await list(), []);
+		const saved = { folder, port: 5181, lan: false, script: "dev:local" };
+		await panel.configure(saved, ctx);
+		allowed = false;
+		await assert.rejects(panel.demo(ctx));
+		allowed = true;
+		await panel.demo(ctx);
+		const [demo] = await list();
+		assert.equal(panel.isDemo.value, true);
+		assert.match(demo.folder, /\/Alto$/);
+		assert.equal(demo.lanUrl, "");
+		await assert.rejects(panel.demo(ctx));
+		await panel.share({ binding: "" }, ctx);
+		await ref.operate!({ thing, startedAt: demo.startedAt, restart: true }, ctx);
+		const [again] = await list();
+		assert.equal(again.folder, demo.folder);
+		await ref.operate!({ thing, startedAt: again.startedAt, restart: false }, ctx);
+		assert.equal(panel.isDemo.value, false);
+		assert.deepEqual(panel.config.value, saved);
 	});
 });

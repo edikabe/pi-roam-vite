@@ -1,6 +1,6 @@
 import { withAbortSignal } from "@earendil-works/pi-roam/v1";
 import { ConversationChoice } from "@earendil-works/pi-roam/v1/sessions";
-import { ArrowUpwardIcon, useAction, useHeld, useMessages } from "@earendil-works/pi-roam/v1/web";
+import { ArrowUpwardIcon, AutoAwesomeIcon, useAction, useHeld, useMessages } from "@earendil-works/pi-roam/v1/web";
 import { useEffect, useEffectEvent, useState } from "react";
 import { type Mark, targets } from "./annotations.ts";
 import { type Box, png } from "./capture.ts";
@@ -79,7 +79,18 @@ export function Ideas({ target, field, image, box, marks = [], project, profile,
 	}, [api, key]);
 	if (first && first !== key) return <small>{t("changedModel")}</small>;
 	if (!api || !choice) return null;
-	if (!answer) return <small>{t("analyzing", choice.model)}</small>;
+	if (!answer)
+		return (
+			<output className={styles.analysis} aria-live="polite" aria-atomic="true">
+				<span className={styles.spinner} aria-hidden="true">
+					<AutoAwesomeIcon />
+				</span>
+				<span className={styles.analysisText}>
+					<strong>{t(first ? "analyzing" : "preparingIdeas")}</strong>
+					<small title={choice.model}>{choice.model}</small>
+				</span>
+			</output>
+		);
 	if (!answer.ideas.length) return <small>{t(answer.status === "textOnly" ? "textOnly" : "noIdeas")}</small>;
 	return (
 		<div className={styles.ideas}>

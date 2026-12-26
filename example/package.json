@@ -1,0 +1,13 @@
+{
+	"name": "@edikabe/alto",
+	"private": true,
+	"author": "Edikabe",
+	"type": "module",
+	"scripts": {
+		"dev": "vite",
+		"dev:night": "vite --open /?theme=night"
+	},
+	"devDependencies": {
+		"vite": "8.4.5"
+	}
+}

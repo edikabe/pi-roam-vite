@@ -27,6 +27,8 @@ To share a stopped panel, call `networks`, then `configure` with `lan: true` and
 
 After a command, check `status.phase`: `idle`, `starting`, `running`, `stopping` or `error`. `status.url` shows the actual port. `config.port` retains the preference even if a different port was assigned.
 
+While Alto is running, `config` describes the temporary copy. `restart` keeps that copy; `stop` deletes it and restores the saved settings.
+
 ## List running servers
 
 Thing kind: `edikabe.vite.dashboard`. The list includes only servers the agent can access. The agent’s permissions may differ from yours.

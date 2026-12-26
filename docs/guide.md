@@ -2,7 +2,19 @@
 
 # Vite Dev Server guide
 
-[Settings](#configure-a-project) · [Profiles](#launch-profiles) · [Phone](#preview-on-a-phone-or-tablet) · [AI suggestions](#ai-suggestions) · [Troubleshooting](#troubleshooting) · [Upgrades](#upgrades)
+[Alto](#try-alto) · [Settings](#configure-a-project) · [Profiles](#launch-profiles) · [Phone](#preview-on-a-phone-or-tablet) · [AI suggestions](#ai-suggestions) · [Troubleshooting](#troubleshooting) · [Upgrades](#upgrades)
+
+## Try Alto
+
+1. In a stopped panel, click **Try Alto**. Leave **Project folder** as it is. The demo does not use that folder.
+2. Switch to **Night view** or click **Explore the trail** to open the route details.
+3. Click **Select area** to [annotate the preview](#annotate-and-send-a-preview-region), or try [sharing with your phone](#preview-on-a-phone-or-tablet).
+
+The plugin runs its own version of Vite on a temporary copy of Alto. It picks a free port and starts with sharing off. **Restart** keeps the files in the copy. **Stop** deletes them and restores your panel settings.
+
+To **keep your edits**, copy the repository’s `example/` folder into your workspace. Run `npm install` in that copy, then open it as a [Vite project](#configure-a-project). Choose `dev` for daylight or `dev:night` for night mode.
+
+![Vite panel showing the Alto demo, area selection and AI suggestions](screenshots/preview-en.png)
 
 ## Configure a project
 
@@ -15,8 +27,6 @@ Stop the server to reveal the settings. The form shows the project folder, launc
 | LAN sharing | Off | Loopback (`127.0.0.1`) plus one private IPv4 address when enabled. |
 
 Closing the panel leaves the server running. Click **Stop** to shut it down. Deleting the panel or unloading the plugin also stops the server.
-
-![Vite panel showing the Alto demo, area selection and AI suggestions](screenshots/preview-en.png)
 
 ## Launch profiles
 
@@ -45,7 +55,7 @@ The plugin turns `--open` into the preview URL instead of opening a browser on t
 
 > Vite runs project code on the machine hosting Pi. LAN sharing can expose source files without authentication. Read the [security notes](SECURITY.md) before sharing a server.
 
-Check **Share on the network** before starting or while running. Vite stays on `127.0.0.1`. On the host, the panel shows both URLs and generates a QR code locally for the network URL only. Uncheck to disconnect network clients immediately without restarting Vite.
+Check **Share on the network** before starting or while running. Vite stays on `127.0.0.1`. On the host, click **QR code** next to **Copy link**. The code is generated locally for the network URL only. Selecting an area hides the network controls without interrupting sharing. Uncheck to disconnect network clients immediately without restarting Vite.
 
 Pi pages opened via localhost or loopback embed the local preview. Other hosts display a QR code and **Open in browser** instead of embedding an HTTP frame. Open the link on the same network as the server. On the Vite machine using a domain name, you can explicitly select the local preview.
 
@@ -59,13 +69,15 @@ The panel prefers `en0` (typically Wi-Fi on a Mac) or a wireless `wl*` interface
 
 **Only a click on a suggestion triggers immediate submission.** Review your draft first: Pi sends it with the displayed prompt and annotated PNG once the upload finishes.
 
-Restart servers created before this feature. The Vite CLI loads a temporary development configuration outside the project. It delegates to the original configuration and adds a small preview script. On request, the script uses `html2canvas-pro` from the plugin to render the visible page locally. No install or edits in the project. This is not a pixel-perfect screen capture: some CSS, cross-origin resources, embedded frames and WebGL scenes may look different or be missing. Check the frozen preview before confirming.
+The Vite CLI loads a temporary development configuration outside the project. It delegates to the original configuration and adds a small preview script. On request, the script uses `html2canvas-pro` from the plugin to render the visible page locally. No install or edits in the project. This is not a pixel-perfect screen capture: some CSS, cross-origin resources, embedded frames and WebGL scenes may look different or be missing. Check the frozen preview before confirming.
 
 ### AI suggestions
 
 With **AI suggestions** checked (the default), a short pause after drawing or adjusting a rectangle or annotation starts analysis **before confirmation**. The annotated crop (up to 576 px on its longest side), relative mark positions, project folder name and launch profile go to the main conversation’s selected model, with the language and instructions for suggesting edits. No full paths, source files or chat history. Remote requests can incur provider charges. Uncheck the option **before drawing** for a capture without analysis. Cancelling cannot recall an image already sent.
 
-The arrow tip or center of the latest mark identifies the target. Suggestions can include adding, changing or removing a specific object, improving a layout or investigating a possible bug. You can add the screenshot to your draft without waiting for suggestions. The plugin never switches models. After a model change, redraw the region to use the new one.
+The indicator changes from **Preparing selection…** to **AI analysis in progress…** and names the selected model. You can add the screenshot to your draft without waiting for suggestions.
+
+The arrow tip or center of the latest mark identifies the target. Suggestions can include adding, changing or removing a specific object, improving a layout or investigating a possible bug. The plugin never switches models. After a model change, redraw the region to use the new one.
 
 ## Vite Dashboard
 
@@ -94,7 +106,9 @@ Each card shows the folder, launch profile, actual port, uptime and sharing stat
 
 ## Upgrades
 
-**Upgrading to 1.0.0:** Stop active Vite servers before updating and restart them afterwards. Existing panels keep their settings. **AI suggestions** are enabled by default and analyze the crop with the conversation model before confirmation. Disable them before selecting sensitive content.
+**Upgrading to 1.1.0:** Stop active Vite servers, update the plugin in Pi Roam, then restart your servers. Existing panels keep their settings. The plugin now includes Vite for Alto. You do not need to install or update anything in your own projects. Use **Add to draft** instead of **Send** to review your screenshot before sending it.
+
+**Upgrading from a version earlier than 1.0.0:** **AI suggestions** are enabled by default and analyze the crop with the conversation model before confirmation. Disable them before selecting sensitive content.
 
 **Upgrading from 0.3:** Existing panels keep their folder and port but start in local-only mode. Select an address again to share. Reload the Pi page once to refresh its frame policy.
 

@@ -149,7 +149,7 @@ export function server(check: typeof checkDevice, manifest?: () => string) {
 			});
 		});
 		thingServer(host, Server, {
-			accepts: { 2: {} },
+			accepts: { 2: {}, 3: {} },
 			values: [Project],
 			making: async ({ thing, input, by, workspace }, ctx) => {
 				if (by.kind !== "person" && by.kind !== "agent") throw denied("cannotCreate");
@@ -200,7 +200,7 @@ export function server(check: typeof checkDevice, manifest?: () => string) {
 					share: async ({ binding }, ctx) => {
 						await check(caller, workspace, ctx);
 						if (runner.status.phase !== "running" || runner.busy) throw invalidRequest("waitForVite");
-						const { folder, port, script } = project.value.value;
+						const { folder, port, script } = runner.demo ?? project.value.value;
 						const next = {
 							folder,
 							port,
@@ -218,7 +218,17 @@ export function server(check: typeof checkDevice, manifest?: () => string) {
 						await check(caller, workspace, ctx);
 						return { interfaces: interfaces() };
 					},
-					config: () => project.value,
+					config: () =>
+						self.derive([state, project.value], ([s, saved]) =>
+							s.phase === "running" ? (runner.demo ?? saved) : saved,
+						),
+					isDemo: () => self.derive([state], ([s]) => s.phase === "running" && !!runner.demo),
+					demo: async (ctx) => {
+						await check(caller, workspace, ctx);
+						if (runner.busy || runner.child) throw invalidRequest("alreadyRunning");
+						await runner.run("demo", empty, ports);
+						return null;
+					},
 					status: () => self.derive([state], ([s]) => s),
 					start: run("start"),
 					stop: run("stop"),

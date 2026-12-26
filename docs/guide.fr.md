@@ -2,7 +2,19 @@
 
 # Guide Vite Dev Server
 
-[Réglages](#configurer-un-projet) · [Profils](#profils-de-lancement) · [Téléphone](#aperçu-sur-téléphone-ou-tablette) · [Suggestions IA](#suggestions-ia) · [Dépannage](#dépannage) · [Mises à jour](#mises-à-jour)
+[Alto](#essayer-alto) · [Réglages](#configurer-un-projet) · [Profils](#profils-de-lancement) · [Téléphone](#aperçu-sur-téléphone-ou-tablette) · [Suggestions IA](#suggestions-ia) · [Dépannage](#dépannage) · [Mises à jour](#mises-à-jour)
+
+## Essayer Alto
+
+1. Dans un panneau à l’arrêt, clique sur **Essayer Alto**. Laisse **Dossier du projet** tel quel : la démo n’utilise pas ce dossier.
+2. Passe en **Vue de nuit** ou clique sur **Voir le parcours** pour ouvrir la fiche de la randonnée.
+3. Clique sur **Sélectionner une zone** pour [annoter l’aperçu](#annoter-et-envoyer-une-zone-de-laperçu), ou essaie le [partage sur téléphone](#aperçu-sur-téléphone-ou-tablette).
+
+Le plugin lance sa propre version de Vite sur une copie temporaire d’Alto. Le port est automatique et le partage désactivé au départ. **Relancer** conserve les fichiers de la copie. **Arrêter** les supprime et rétablit tes réglages.
+
+Pour **garder tes modifications**, copie le dossier `example/` du dépôt dans ton espace de travail. Installe ses dépendances avec `npm install` dans cette copie, puis ouvre-la comme un [projet Vite](#configurer-un-projet). Choisis `dev` pour le jour ou `dev:night` pour la nuit.
+
+![Panneau Vite avec l’aperçu du projet de démonstration Alto, la sélection de zone et les suggestions IA](screenshots/preview-fr.png)
 
 ## Configurer un projet
 
@@ -15,8 +27,6 @@ Arrête le serveur pour afficher les réglages. Le formulaire regroupe le dossie
 | Partage réseau | Désactivé | Adresse locale (`127.0.0.1`) et une adresse IPv4 privée si le partage est activé. |
 
 Fermer le panneau ne coupe pas le serveur. Pour l’arrêter, clique sur **Arrêter**. Supprimer le panneau ou décharger le plugin arrête aussi le serveur.
-
-![Panneau Vite avec l’aperçu du projet de démonstration Alto, la sélection de zone et les suggestions IA](screenshots/preview-fr.png)
 
 ## Profils de lancement
 
@@ -45,7 +55,7 @@ Le plugin utilise `--open` pour définir l’URL de l’aperçu au lieu d’ouvr
 
 > Vite exécute le code du projet sur la machine qui héberge Pi. Le partage sur le réseau local peut exposer les sources sans authentification. Lis les [consignes de sécurité](SECURITY.fr.md) avant de partager un serveur.
 
-Coche **Ouvrir sur le réseau** avant ou après le démarrage. Vite reste sur `127.0.0.1`. Sur la machine hôte, le panneau affiche les deux URL et génère localement un code QR pour la seule URL réseau. Décoche la case pour déconnecter immédiatement les clients réseau sans redémarrer Vite.
+Coche **Ouvrir sur le réseau** avant ou après le démarrage. Vite reste sur `127.0.0.1`. Sur la machine hôte, clique sur **QR code** à côté de **Copier le lien**. Le code est généré localement pour la seule URL réseau. Pendant une sélection, les commandes réseau disparaissent sans interrompre le partage. Décoche la case pour déconnecter immédiatement les clients réseau sans redémarrer Vite.
 
 Les pages Pi ouvertes via localhost ou une adresse de bouclage intègrent l’aperçu local. Avec les autres adresses, le panneau affiche un code QR et **Ouvrir dans le navigateur** à la place du cadre HTTP. Ouvre le lien sur le même réseau que le serveur. Si tu accèdes à Pi par un nom de domaine depuis la machine qui exécute Vite, tu peux choisir explicitement l’aperçu local.
 
@@ -59,13 +69,15 @@ Le panneau privilégie `en0` (souvent le Wi-Fi sur Mac) ou une interface sans fi
 
 **Seul un clic sur une suggestion déclenche l’envoi immédiat.** Relis ton brouillon avant de cliquer : Pi l’envoie avec la consigne affichée et le PNG annoté dès que le transfert est terminé.
 
-Relance les serveurs démarrés avant cette évolution. La CLI de Vite charge une configuration de développement temporaire en dehors du projet. Elle reprend la configuration d’origine et ajoute un petit script à l’aperçu. Sur demande, celui-ci utilise `html2canvas-pro` fourni par le plugin pour reproduire localement la partie visible de la page. Aucun fichier à modifier ni dépendance à installer dans le projet. Certains styles, ressources externes, cadres intégrés et scènes WebGL peuvent être absents ou différer de l’original. Vérifie l’aperçu figé avant de confirmer.
+La CLI de Vite charge une configuration de développement temporaire en dehors du projet. Elle reprend la configuration d’origine et ajoute un petit script à l’aperçu. Sur demande, celui-ci utilise `html2canvas-pro` fourni par le plugin pour reproduire localement la partie visible de la page. Aucun fichier à modifier ni dépendance à installer dans le projet. Certains styles, ressources externes, cadres intégrés et scènes WebGL peuvent être absents ou différer de l’original. Vérifie l’aperçu figé avant de confirmer.
 
 ### Suggestions IA
 
 Quand **Suggestions IA** est coché (par défaut), une courte pause après le tracé ou l’ajustement d’une zone ou d’une annotation lance l’analyse **avant validation**. Le modèle choisi dans la conversation principale reçoit la zone annotée réduite (576 px maximum sur le grand côté), la position relative des marques, le nom du dossier du projet et le profil de lancement, avec les consignes et la langue de réponse. Aucun chemin complet, fichier source ou historique du chat. Un fournisseur distant peut facturer chaque analyse. Décoche l’option **avant de tracer la zone** pour une capture sans analyse. Annuler ne rappelle pas une image déjà transmise.
 
-La pointe de la flèche ou le centre du dernier motif indique la cible. Les suggestions peuvent proposer d’ajouter, modifier ou supprimer un objet précis, d’améliorer une interface ou d’examiner un bug possible. Tu peux ajouter la capture au brouillon sans attendre les suggestions. Le plugin ne change jamais de modèle. Après un changement de modèle, retrace la zone pour utiliser le nouveau.
+L’indicateur passe de **Préparation de la sélection…** à **Analyse IA en cours…** et affiche le nom du modèle choisi. Tu peux ajouter la capture au brouillon sans attendre les suggestions.
+
+La pointe de la flèche ou le centre du dernier motif indique la cible. Les suggestions peuvent proposer d’ajouter, modifier ou supprimer un objet précis, d’améliorer une interface ou d’examiner un bug possible. Le plugin ne change jamais de modèle. Après un changement de modèle, retrace la zone pour utiliser le nouveau.
 
 ## Tableau de bord Vite
 
@@ -94,7 +106,9 @@ Chaque fiche indique le dossier, le profil, le port réel, la durée de fonction
 
 ## Mises à jour
 
-**Passage à la version 1.0.0 :** arrête les serveurs Vite actifs avant la mise à jour et relance-les ensuite. Les panneaux conservent leurs réglages. Les **Suggestions IA**, activées par défaut, font analyser la zone par le modèle de la conversation avant validation. Désactive-les avant de sélectionner un contenu sensible.
+**Passage à la version 1.1.0 :** arrête les serveurs Vite actifs, mets le plugin à jour dans Pi Roam, puis relance les serveurs. Les panneaux conservent leurs réglages. Le plugin fournit désormais Vite pour Alto. Tu n’as rien à installer ni à mettre à jour dans tes propres projets. **Ajouter au brouillon** remplace **Envoyer** pour te laisser vérifier la capture avant l’envoi.
+
+**Depuis une version antérieure à la 1.0.0 :** les **Suggestions IA**, activées par défaut, font analyser la zone par le modèle de la conversation avant validation. Désactive-les avant de sélectionner un contenu sensible.
 
 **Mise à jour depuis la version 0.3 :** les panneaux existants conservent leur dossier et leur port, mais démarrent en mode local uniquement. Sélectionne à nouveau une adresse pour partager. Recharge la page Pi une fois pour actualiser les autorisations d’intégration de l’aperçu.
 

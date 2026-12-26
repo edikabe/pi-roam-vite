@@ -24,7 +24,27 @@ if (window !== parent && location.hostname === '127.0.0.1') {
     logging: false, useCORS: true, imageTimeout: 2500,
     width: innerWidth, height: innerHeight, x: scrollX, y: scrollY,
     scale: Math.min(2, devicePixelRatio, 4096 / Math.max(innerWidth, innerHeight)),
-    onclone: doc => { for (const input of doc.querySelectorAll('input[type=password]')) input.value = ''; }
+    onclone: async doc => {
+     for (const input of doc.querySelectorAll('input[type=password]')) input.value = '';
+     // A cloned dialog keeps its open attribute but loses the browser top layer.
+     // Restore modal layout only in the clone. The renderer skips ::backdrop.
+     const originals = document.querySelectorAll('dialog[open]');
+     doc.querySelectorAll('dialog[open]').forEach((dialog, index) => {
+      const original = originals[index];
+      if (!original?.matches(':modal')) return;
+      const style = getComputedStyle(original, '::backdrop');
+      const shade = doc.createElement('div');
+      shade.style.cssText = 'all: initial; display: block; position: fixed; inset: 0; pointer-events: none;';
+      shade.style.backgroundColor = style.backgroundColor;
+      shade.style.opacity = style.opacity;
+      dialog.before(shade);
+      dialog.removeAttribute('open');
+      dialog.showModal();
+     });
+     // WebKit can resolve fonts.ready before the clone's first layout.
+     doc.documentElement.getBoundingClientRect();
+     await doc.fonts.ready;
+    }
    });
    port.postMessage(await new Promise(resolve => canvas.toBlob(resolve, 'image/png')));
   } catch { port.postMessage(null); }

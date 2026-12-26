@@ -266,3 +266,40 @@ test("preview bridge keeps the project config and mode, serves the renderer loca
 		await rm(project.folder, { recursive: true, force: true });
 	}
 });
+
+test("Alto runs from a private temporary copy and never launches the configured project", async (t) => {
+	const runner = new Runner(`${process.cwd()}/package.json`);
+	t.after(() => runner.dispose());
+	const saved = { folder: "/missing/project", port: 5192, lan: true, binding: "unavailable", script: "dev:missing" };
+	await runner.run("demo", saved, ports);
+	assert.equal(runner.status.phase, "running", runner.status.detail);
+	const demo = runner.demo;
+	assert.ok(demo);
+	assert.ok(demo.folder.endsWith("/Alto"));
+	assert.equal(demo.lan, false);
+	assert.equal(runner.status.lanUrl, "");
+	const html = await (await fetch(runner.status.url)).text();
+	assert.match(html, /Alto · Dolomites/);
+	assert.match(html, /__edikabe_vite__\/bridge.js/);
+	const source = `${demo.folder}/index.html`;
+	await writeFile(source, "<title>Edited copy</title>");
+	const other = new Runner(`${process.cwd()}/package.json`);
+	t.after(() => other.dispose());
+	await other.run("demo", saved, ports);
+	const copy = other.demo;
+	assert.ok(copy);
+	assert.notEqual(copy.folder, demo.folder);
+	assert.match(await (await fetch(other.status.url)).text(), /Alto · Dolomites/);
+	await other.dispose();
+	assert.equal(existsSync(copy.folder), false);
+	await runner.run("restart", saved, ports);
+	assert.equal(runner.status.phase, "running");
+	assert.match(await (await fetch(runner.status.url)).text(), /Edited copy/);
+	assert.match(await readFile("example/index.html", "utf8"), /Alto · Dolomites/);
+	await runner.run("stop", saved, ports);
+	assert.equal(runner.demo, undefined);
+	assert.equal(existsSync(demo.folder), false);
+	await runner.run("demo", saved, []);
+	assert.equal(runner.status.detail, "portUnavailable");
+	assert.equal(runner.demo, undefined);
+});

@@ -37,6 +37,7 @@ Create panels for two test projects. Check both previews and hot updates. Stop o
 - `src/vision.ts`, `src/suggestions.ts` and `src/suggestion-ui.tsx`: test with a faux model, including permission checks, no fallback, stale results and preserving drafts.
 - `src/preview-bridge.ts`, `src/capture.ts`, `src/annotations.ts`, `src/selection.tsx` and `src/delivery.tsx`: test selection, marks, cancellation, attaching without sending and submitting once on suggestion click. Never send live test messages to a person’s session.
 - `src/dashboard.tsx` and `test/dashboard.test.ts`: active servers, per-panel permissions and stale action checks.
+- `example/`, `src/demo.ts`: verify Alto, per-panel isolation, cleanup on stop and preservation of settings.
 - `src/runner.ts`: CLI discovery, port reservations and process lifecycle.
 - `src/ui.tsx`, `src/panel.module.css`: shared components and styles.
 - `src/web.tsx`: preview, settings and blocked-frame diagnostics.

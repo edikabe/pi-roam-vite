@@ -22,6 +22,7 @@ test("current composer submits the visible suggestion; switching model hides sta
 	};
 	const model = standInValue(chosen);
 	const seen: Selection[] = [];
+	const pending = Promise.withResolvers<void>();
 	const page = await pageStandIns(
 		{
 			tree: { workspace: pi, kind: ids.kind("pi.things.pi"), name: "Root" },
@@ -49,6 +50,7 @@ test("current composer submits the visible suggestion; switching model hides sta
 							() => ({
 								suggest: async (input) => {
 									seen.push(input);
+									await pending.promise;
 									return {
 										status: "ok",
 										ideas: [{ label: "Retirer cet arbre ?", prompt: "Retire cet arbre." }],
@@ -147,14 +149,25 @@ test("current composer submits the visible suggestion; switching model hides sta
 		page.render(<Screen />);
 		const { screen, user } = page;
 		await user.click(await screen.findByText("Select"));
-		await screen.findByText("Analyzing with tree-vision…");
+		const loading = (await screen.findByText("Preparing selection…")).closest("output");
+		assert.ok(loading);
+		assert.equal(loading.getAttribute("aria-live"), "polite");
+		assert.ok(loading.contains(screen.getByText("tree-vision")));
+		assert.equal(seen.length, 0);
 		page.behavior.setLanguage("fr");
-		await screen.findByText("Analyse avec tree-vision…");
+		await screen.findByText("Préparation de la sélection…");
+		assert.ok(loading.contains(await screen.findByText("Analyse IA en cours…")));
+		assert.equal(seen.length, 1);
+		assert.deepEqual(sent, []);
+		pending.resolve();
 		await screen.findByText(/Retire cet arbre/);
+		assert.equal(loading.isConnected, false);
 		assert.deepEqual(sent, []);
 		await user.click(screen.getByText("Mark"));
 		assert.equal(screen.queryByText(/Retire cet arbre/), null);
+		await screen.findByText("Préparation de la sélection…");
 		const button = await screen.findByText(/Retire cet arbre/);
+		assert.equal(screen.queryByText("tree-vision"), null);
 		assert.deepEqual(sent, []);
 		assert.deepEqual(strokes, ["#ffffff", "#f43f5e"]);
 		assert.deepEqual(seen[1]?.targets, [{ kind: "arrow", x: 50, y: 50 }]);
@@ -187,6 +200,7 @@ test("current composer submits the visible suggestion; switching model hides sta
 		assert.equal(seen[0]?.project, "Golf");
 		assert.deepEqual(page.errors, []);
 	} finally {
+		pending.resolve();
 		Object.defineProperty(prototype, "getContext", { configurable: true, value: original });
 		prototype.toBlob = toBlob;
 		await page.close(context);
