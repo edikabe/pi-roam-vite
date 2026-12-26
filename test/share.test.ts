@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { liveLink, preferred, previewMode } from "../share.ts";
+import { liveLink, preferred, previewMode } from "../src/share.ts";
 
 test("QR and copy require the active LAN URL and never use a stale or loopback link", () => {
 	const binding = "en0@192.168.1.12";

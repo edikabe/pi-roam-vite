@@ -1,8 +1,8 @@
-# Vite Dev Server for Pi Roam
+# Vite Dev Server
 
-[Français](README.fr.md) · [Guide](docs/guide.md) · [More plugins](https://edikabe.github.io/pi-roam-plugins/)
+[Français](docs/README.fr.md) · [Guide](docs/guide.md) · [More plugins](https://edikabe.github.io/pi-roam-plugins/)
 
-Preview your Vite app beside the chat. **Select an area for Pi to analyze** without leaving the preview.
+Preview your Vite app beside your Pi Roam chat. **Select an area for Pi to analyze** without leaving the preview.
 
 ![Example in the Vite panel: an arrow points to the sun and three suggestions offer to move it, enlarge it or add a glow.](docs/screenshots/analysis-en.png)
 
@@ -33,8 +33,8 @@ Open **Servers** to switch projects, restart a server or stop it.
 ![Two Vite servers with their ports, launch profiles and controls.](docs/screenshots/servers-en.png)
 
 - **Automatic ports.** If your preferred port is busy, the plugin tries the next one.
-- **Mobile testing.** Enable **Share on the network** and scan the QR code on the same Wi-Fi. Use a [trusted network](SECURITY.md): sharing can expose your source code.
+- **Mobile testing.** Enable **Share on the network** and scan the QR code on the same Wi-Fi. Use a [trusted network](docs/SECURITY.md): sharing can expose your source code.
 
 ## Learn more
 
-[Settings and profiles](docs/guide.md#configure-a-project) · [Troubleshooting](docs/guide.md#troubleshooting) · [Agent tools](docs/tools.md) · [Contributing](CONTRIBUTING.md) · [Releases](CHANGELOG.md)
+[Settings and profiles](docs/guide.md#configure-a-project) · [Troubleshooting](docs/guide.md#troubleshooting) · [Agent tools](docs/tools.md) · [Contributing](docs/CONTRIBUTING.md) · [Releases](CHANGELOG.md)

@@ -7,10 +7,10 @@ import { ConversationChoice } from "@earendil-works/pi-roam/v1/sessions";
 import { ids, ROOT_CONVERSATION } from "@earendil-works/pi-roam/v1/testing";
 import { pageStandIns, standInValue } from "@earendil-works/pi-roam/v1/testing/page";
 import { useRef, useState } from "react";
-import { composerFor, DraftLink, sendCapture } from "../delivery.tsx";
-import { Ideas } from "../suggestion-ui.tsx";
-import { type Selection, Suggestions } from "../suggestions.ts";
-import viteWeb from "../web.tsx";
+import { composerFor, DraftLink, sendCapture } from "../src/delivery.tsx";
+import { Ideas } from "../src/suggestion-ui.tsx";
+import { type Selection, Suggestions } from "../src/suggestions.ts";
+import viteWeb from "../src/web.tsx";
 
 test("current composer submits the visible suggestion; switching model hides stale results without resending", async () => {
 	const pi = ids.workspace("pi"),

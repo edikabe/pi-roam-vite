@@ -43,7 +43,7 @@ The plugin turns `--open` into the preview URL instead of opening a browser on t
 
 ## Preview on a phone or tablet
 
-> Vite runs project code on the machine hosting Pi. LAN sharing can expose source files without authentication. Read the [security notes](../SECURITY.md) before sharing a server.
+> Vite runs project code on the machine hosting Pi. LAN sharing can expose source files without authentication. Read the [security notes](SECURITY.md) before sharing a server.
 
 Check **Share on the network** before starting or while running. Vite stays on `127.0.0.1`. On the host, the panel shows both URLs and generates a QR code locally for the network URL only. Uncheck to disconnect network clients immediately without restarting Vite.
 

@@ -4,8 +4,8 @@ import { mkdtemp, readFile, rm, symlink, writeFile } from "node:fs/promises";
 import { createServer } from "node:net";
 import { homedir, tmpdir } from "node:os";
 import { test } from "node:test";
-import { openRelay } from "../relay.ts";
-import { Runner } from "../runner.ts";
+import { openRelay } from "../src/relay.ts";
+import { Runner } from "../src/runner.ts";
 
 const ports = [45872, 45873, 45874, 45875];
 async function fixture(name: string) {

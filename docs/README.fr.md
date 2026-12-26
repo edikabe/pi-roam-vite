@@ -1,10 +1,10 @@
 # Vite Dev Server pour Pi Roam
 
-[English](README.md) · [Guide](docs/guide.fr.md) · [Autres plugins](https://edikabe.github.io/pi-roam-plugins/)
+[English](../README.md) · [Guide](guide.fr.md) · [Autres plugins](https://edikabe.github.io/pi-roam-plugins/)
 
 Affiche ton application Vite à côté du chat. **Sélectionne une zone pour la faire analyser par Pi**, sans quitter l’aperçu.
 
-![Exemple dans le panneau Vite : une flèche pointe le soleil et trois suggestions proposent de le déplacer, de l’agrandir ou d’ajouter un halo.](docs/screenshots/analysis-fr.png)
+![Exemple dans le panneau Vite : une flèche pointe le soleil et trois suggestions proposent de le déplacer, de l’agrandir ou d’ajouter un halo.](screenshots/analysis-fr.png)
 
 ## Analyser une zone avec Pi
 
@@ -12,7 +12,7 @@ Affiche ton application Vite à côté du chat. **Sélectionne une zone pour la 
 2. Ajoute une **flèche**, un **cercle** ou un **rectangle** pour préciser la cible.
 3. Clique sur une suggestion ou pose ta question avec **Envoyer à Pi**. La capture annotée et ton brouillon partent immédiatement.
 
-> Par défaut, le modèle de ta conversation analyse la zone **dès la sélection** pour proposer des [suggestions IA](docs/guide.fr.md#suggestions-ia). Désactive-les avant de sélectionner du contenu sensible.
+> Par défaut, le modèle de ta conversation analyse la zone **dès la sélection** pour proposer des [suggestions IA](guide.fr.md#suggestions-ia). Désactive-les avant de sélectionner du contenu sensible.
 
 ## Démarrage rapide
 
@@ -30,11 +30,11 @@ git:github.com/edikabe/pi-roam-vite
 
 Ouvre **Serveurs** pour passer d’un projet à l’autre, relancer un serveur ou l’arrêter.
 
-![Deux serveurs Vite avec leurs ports, leurs profils et leurs commandes.](docs/screenshots/servers-fr.png)
+![Deux serveurs Vite avec leurs ports, leurs profils et leurs commandes.](screenshots/servers-fr.png)
 
 - **Port automatique.** Si ton port préféré est pris, le plugin essaie le suivant.
 - **Test sur mobile.** Active **Ouvrir sur le réseau** et scanne le QR code depuis le même Wi-Fi. Utilise un [réseau de confiance](SECURITY.fr.md) : le partage peut exposer ton code source.
 
 ## Pour aller plus loin
 
-[Réglages et profils](docs/guide.fr.md#configurer-un-projet) · [Dépannage](docs/guide.fr.md#dépannage) · [Outils pour les agents](docs/tools.fr.md) · [Contribuer](CONTRIBUTING.fr.md) · [Versions](CHANGELOG.md)
+[Réglages et profils](guide.fr.md#configurer-un-projet) · [Dépannage](guide.fr.md#dépannage) · [Outils pour les agents](tools.fr.md) · [Contribuer](CONTRIBUTING.fr.md) · [Versions](../CHANGELOG.md)

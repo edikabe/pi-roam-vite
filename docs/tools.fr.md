@@ -1,4 +1,4 @@
-[← README](../README.fr.md) · [English](tools.md) · [Guide](guide.fr.md)
+[← README](README.fr.md) · [English](tools.md) · [Guide](guide.fr.md)
 
 # Outils pour les agents
 

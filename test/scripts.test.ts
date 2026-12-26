@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { test } from "node:test";
-import { profiles } from "../scripts.ts";
+import { profiles } from "../src/scripts.ts";
 
 test("discover only dev and dev:*; keep Vite options, extract local URLs, reject arbitrary commands", async () => {
 	const dir = await mkdtemp(`${tmpdir()}/vite-profiles-`);

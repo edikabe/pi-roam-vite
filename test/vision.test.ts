@@ -12,8 +12,8 @@ import {
 	testServer,
 } from "@earendil-works/pi-roam/v1/testing";
 import { fauxAssistantMessage, fauxProvider } from "@earendil-works/pi-roam/v1/worker";
-import { Suggestions } from "../suggestions.ts";
-import { analyze, parseIdeas } from "../vision.ts";
+import { Suggestions } from "../src/suggestions.ts";
+import { analyze, parseIdeas } from "../src/vision.ts";
 
 const sample = [
 	{ label: "Retirer cet arbre ?", prompt: "Retire cet arbre sans modifier le chemin." },

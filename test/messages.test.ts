@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { createLanguage, isChordError } from "@earendil-works/pi-roam/v1";
-import { denied, english, invalidRequest, messages, statusText } from "../messages.ts";
-import { Runner } from "../runner.ts";
+import { denied, english, invalidRequest, messages, statusText } from "../src/messages.ts";
+import { Runner } from "../src/runner.ts";
 
 function language(locale: string) {
 	return createLanguage(locale, { catalogs: new Map(), own: new Map(), locales: [] }, (report) => {

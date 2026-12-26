@@ -11,9 +11,9 @@ import {
 	composerPart,
 } from "@earendil-works/pi-roam/v1/web/transcript";
 import { useEffect } from "react";
-import { composerFor, sendCapture } from "../delivery.tsx";
+import { composerFor, sendCapture } from "../src/delivery.tsx";
 
-import viteWeb from "../web.tsx";
+import viteWeb from "../src/web.tsx";
 
 test("Pi composer waits for the PNG, never stops the agent or sends text alone, and restores a failed upload", async () => {
 	const pi = ids.workspace("pi"),

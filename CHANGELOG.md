@@ -22,7 +22,7 @@
 - **Français :** Si le port préféré est occupé, le panneau essaie les suivants sans modifier le réglage. Il vérifie la boucle locale IPv4 et IPv6 et, si le partage est activé au démarrage, l’adresse réseau choisie.
 
 - **English:** The Vite panel follows each reader’s Pi Roam language, with English as the fallback. Controls, accessibility labels, status, errors and sharing notices are available in English and French. No settings migration is needed. See the [English guide](README.md).
-- **Français :** Le panneau Vite suit la langue de Pi Roam de chaque utilisateur, avec l’anglais par défaut si la langue n’est pas prise en charge. Les commandes, libellés d’accessibilité, états, erreurs et messages de partage sont disponibles en français et en anglais. Aucune migration des réglages n’est nécessaire. Consulte le [guide en français](README.fr.md).
+- **Français :** Le panneau Vite suit la langue de Pi Roam de chaque utilisateur, avec l’anglais par défaut si la langue n’est pas prise en charge. Les commandes, libellés d’accessibilité, états, erreurs et messages de partage sont disponibles en français et en anglais. Aucune migration des réglages n’est nécessaire. Consulte le [guide en français](docs/README.fr.md).
 
 ## [0.5.1]
 

@@ -1,4 +1,4 @@
-[← README](../README.fr.md) · [English](guide.md) · [Outils pour les agents](tools.fr.md)
+[← README](README.fr.md) · [English](guide.md) · [Outils pour les agents](tools.fr.md)
 
 # Guide Vite Dev Server
 
@@ -43,7 +43,7 @@ Le plugin utilise `--open` pour définir l’URL de l’aperçu au lieu d’ouvr
 
 ## Aperçu sur téléphone ou tablette
 
-> Vite exécute le code du projet sur la machine qui héberge Pi. Le partage sur le réseau local peut exposer les sources sans authentification. Lis les [consignes de sécurité](../SECURITY.fr.md) avant de partager un serveur.
+> Vite exécute le code du projet sur la machine qui héberge Pi. Le partage sur le réseau local peut exposer les sources sans authentification. Lis les [consignes de sécurité](SECURITY.fr.md) avant de partager un serveur.
 
 Coche **Ouvrir sur le réseau** avant ou après le démarrage. Vite reste sur `127.0.0.1`. Sur la machine hôte, le panneau affiche les deux URL et génère localement un code QR pour la seule URL réseau. Décoche la case pour déconnecter immédiatement les clients réseau sans redémarrer Vite.
 

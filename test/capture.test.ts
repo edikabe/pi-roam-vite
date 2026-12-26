@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { inside, mark, targets } from "../annotations.ts";
-import { pixel, rectangle } from "../capture.ts";
+import { inside, mark, targets } from "../src/annotations.ts";
+import { pixel, rectangle } from "../src/capture.ts";
 
 test("scaled preview crops at native resolution in any drag direction and clamps to the screenshot", () => {
 	const bounds = { x: 120, y: 20, width: 400, height: 300 };

@@ -5,10 +5,10 @@ import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { BACKGROUND_CONTEXT as context, withTicks } from "@earendil-works/pi-roam/v1";
 import { ids, kindServer } from "@earendil-works/pi-roam/v1/testing";
-import { Dashboard, Server } from "../contract.ts";
-import { denied } from "../messages.ts";
-import { vite } from "../plugin.ts";
-import { server } from "../server.ts";
+import { Dashboard, Server } from "../src/contract.ts";
+import { denied } from "../src/messages.ts";
+import { vite } from "../src/plugin.ts";
+import { server } from "../src/server.ts";
 
 test("dashboard checks the source panel across workspaces, rejects stale stops and rechecks access", async (t) => {
 	const folder = await mkdtemp(`${tmpdir()}/vite-board-`);

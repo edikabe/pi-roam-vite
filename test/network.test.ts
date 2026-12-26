@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { bindAddress, interfaces, migrateProject, NetworkError } from "../network.ts";
+import { bindAddress, interfaces, migrateProject, NetworkError } from "../src/network.ts";
 
 const ip = (address: string) => ({ address, family: "IPv4", internal: false });
 test("offline development requires no network and never shares by default", () => {

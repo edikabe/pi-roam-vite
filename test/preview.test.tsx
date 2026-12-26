@@ -5,11 +5,11 @@ import { ids } from "@earendil-works/pi-roam/v1/testing";
 import { pageStandIns, standIn, standInValue } from "@earendil-works/pi-roam/v1/testing/page";
 import { PageView, usePageView } from "@earendil-works/pi-roam/v1/web";
 import { AttachDrop } from "@earendil-works/pi-roam/v1/web/transcript";
-import { destination } from "../capture.ts";
-import { Dashboard, empty, type OperationArgs, Overview, Preview, Server } from "../contract.ts";
-import { invalidRequest } from "../messages.ts";
-import { Capture } from "../selection.tsx";
-import viteWeb from "../web.tsx";
+import { destination } from "../src/capture.ts";
+import { Dashboard, empty, type OperationArgs, Overview, Preview, Server } from "../src/contract.ts";
+import { invalidRequest } from "../src/messages.ts";
+import { Capture } from "../src/selection.tsx";
+import viteWeb from "../src/web.tsx";
 
 function Page() {
 	return <PageView current page={usePageView()} />;
