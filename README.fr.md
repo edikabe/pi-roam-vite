@@ -4,6 +4,10 @@
 
 Choisis `dev`, `dev:debug` ou un autre profil Vite de ton `package.json` et affiche le résultat à côté de ta conversation Pi Roam. Scanne un code QR pour tester la même URL sur ton téléphone. Gère tes projets en cours depuis le [tableau de bord Vite](#tableau-de-bord-vite).
 
+[Sélectionne et annote une zone](#annoter-et-envoyer-une-zone-de-laperçu) pour interroger Pi sur un objet précis, une mise en page ou un bug éventuel. Un clic sur une suggestion envoie l’image, la consigne affichée et le brouillon en cours.
+
+**Passage à la version 1.0.0 :** arrête les serveurs Vite actifs avant la mise à jour et relance-les ensuite. Les panneaux conservent leurs réglages. Les **Suggestions IA**, activées par défaut, font analyser la zone par le modèle de la conversation avant validation. Désactive-les avant de sélectionner un contenu sensible.
+
 **Langue :** le panneau suit la langue de Pi Roam. Il prend en charge le français et l’anglais et revient à l’anglais pour les autres langues. Changer de langue ne redémarre pas Vite et ne modifie pas le projet. Les noms de scripts, chemins, numéros de port, adresses et contenus de l’application restent tels que le projet ou la machine les fournit.
 
 ## Démarrage rapide

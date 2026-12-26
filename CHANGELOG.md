@@ -1,6 +1,10 @@
 # Changelog
 
-## [Unreleased]
+## [1.0.0] — 2026-12-26
+
+**English:** First stable release, including all changes since 0.5.1. Existing project settings remain compatible. Stop active previews before updating and restart them afterwards.
+
+**Français :** Première version stable, avec toutes les nouveautés depuis la 0.5.1. Les réglages existants restent compatibles. Arrête les aperçus actifs avant la mise à jour et relance-les ensuite.
 
 - **English:** The launch form groups the project folder, profile, port and sharing controls. The preview toolbar and server cards use consistent icons, status badges and responsive layouts in both themes.
 - **Français :** Le formulaire de démarrage regroupe dossier, profil, port et partage. La barre d’outils et les fiches des serveurs reprennent les mêmes icônes et pastilles d’état, avec un affichage adapté aux panneaux étroits et aux deux thèmes.
@@ -8,7 +12,8 @@
 - **English:** Select a region in a taller preview and mark it with arrows, circles or rectangles. Optional AI suggestions use the current conversation model and focus on the marked element. Picking a suggestion or pressing Send submits the annotated PNG and the current draft immediately.
 - **Français :** Sélectionne une zone dans un aperçu plus haut et ajoute des flèches, cercles ou rectangles. Les suggestions IA facultatives ciblent l’élément marqué avec le modèle de la conversation. Cliquer sur une suggestion ou sur Envoyer transmet immédiatement le PNG annoté et le brouillon courant.
 
-## [0.6.0]
+- **English:** AI suggestions are on by default. Before you confirm, the selected model can receive the annotated crop, relative mark positions, project folder name and launch profile. Turn suggestions off before selecting sensitive content.
+- **Français :** Les suggestions IA sont activées par défaut. Avant validation, le modèle choisi peut recevoir la zone annotée, la position relative des marques, le nom du dossier du projet et le profil. Désactive les suggestions avant de sélectionner un contenu sensible.
 
 - **English:** Open Vite Dashboard or choose **Servers** in any preview. See accessible running instances, open their panels, show network QR codes and restart or stop them. Stopping all requires confirmation.
 - **Français :** Ouvre le tableau de bord Vite ou choisis **Serveurs** dans un aperçu. Retrouve les instances accessibles, leurs panneaux et leurs QR codes réseau. Relance ou arrête un serveur, ou confirme l’arrêt groupé.

@@ -4,6 +4,10 @@
 
 Choose `dev`, `dev:debug` or another Vite profile from your `package.json` and see the result beside your Pi Roam conversation. Scan a QR code to test the same URL on your phone. Manage your running projects from [Vite Dashboard](#vite-dashboard).
 
+[Select and annotate a region](#annotate-and-send-a-preview-region) to ask Pi about a specific object, layout or possible bug. Selecting a suggestion sends the image together with the displayed prompt and your current draft.
+
+**Upgrading to 1.0.0:** Stop active Vite servers before updating and restart them afterwards. Existing panels keep their settings. **AI suggestions** are enabled by default and analyze the crop with the conversation model before confirmation. Disable them before selecting sensitive content.
+
 **Language:** The panel follows your Pi Roam language. It supports English and French and falls back to English. Changing the language does not restart Vite or change the project. Script names, paths, port numbers, addresses and the app itself appear as supplied by the project or host.
 
 ## Quick start
