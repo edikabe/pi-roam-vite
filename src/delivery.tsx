@@ -6,8 +6,6 @@ import { useCallback, useLayoutEffect, useRef, useSyncExternalStore } from "reac
 import { flushSync } from "react-dom";
 import { destination } from "./capture.ts";
 export type Destination = {
-	empty: boolean;
-	hasText: boolean;
 	session: SessionId;
 	conversation: ConversationKey;
 	actions: ComposerActions;
@@ -20,20 +18,19 @@ export function composerFor(field: HTMLElement | undefined) {
 // Register Pi's native actions for this exact composer, not the last focused field.
 export function DraftLink({ where }: ComposerButtonProps) {
 	const actions = Composer.useActions();
-	const { empty, disabled, readOnly } = Composer.useStatus();
-	const hasText = Composer.useValue((value) => value.some((part) => typeof part === "string" && part.trim() !== ""));
+	const { disabled, readOnly } = Composer.useStatus();
 	const marker = useRef<HTMLSpanElement>(null);
 	const { session, conversation } = where;
 	useLayoutEffect(() => {
 		const field = marker.current?.closest("[data-composer-field]");
 		if (!field || !session || !conversation) return;
-		composers.set(field, { session, conversation, actions, empty, hasText, writable: !disabled && !readOnly });
+		composers.set(field, { session, conversation, actions, writable: !disabled && !readOnly });
 		field.dispatchEvent(new Event("edikabe.vite.draft"));
 		return () => {
 			composers.delete(field);
 			field.dispatchEvent(new Event("edikabe.vite.draft"));
 		};
-	}, [session, conversation, actions, disabled, readOnly, empty, hasText]);
+	}, [session, conversation, actions, disabled, readOnly]);
 	return <span hidden ref={marker} />;
 }
 
@@ -67,13 +64,12 @@ export function useRecipient(link: Recipient | undefined) {
 	return matches(current, link?.target) ? current : undefined;
 }
 
-// A single synchronous edit and submission via Pi's composer. It waits for the
-// upload, and keeps or restores the message if it cannot be delivered.
-export function sendCapture(
+// Attach to the native draft. Only an explicit suggestion may submit it.
+export function deliverCapture(
 	node: Element,
 	field: HTMLElement | undefined,
 	file: File,
-	prompt: string,
+	suggestion: string | undefined,
 	expected: ReturnType<typeof composerFor>,
 ) {
 	const composer = composerFor(field);
@@ -91,11 +87,15 @@ export function sendCapture(
 		.some((part) => typeof part !== "string" && !ids.has(part.id) && part.label === file.name);
 	if (!attached) return false;
 	if (!matches(composerFor(field), expected) || destination(node) !== field) return false;
+	if (!suggestion) {
+		actions.focus({ at: "end" });
+		return true;
+	}
 	if (
 		field.querySelector(
 			'[data-composer-send]:disabled, [data-composer-send][aria-disabled="true"], [data-composer-chat-mode="on"]',
 		) ||
-		(prompt && !actions.insert(prompt, { at: "end", space: true }))
+		!actions.insert(suggestion, { at: "end", space: true })
 	) {
 		actions.undo();
 		return false;

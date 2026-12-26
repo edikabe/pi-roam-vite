@@ -10,7 +10,7 @@ Affiche ton application Vite à côté du chat. **Sélectionne une zone pour la 
 
 1. Clique sur **Sélectionner une zone** et trace un rectangle dans l’aperçu.
 2. Ajoute une **flèche**, un **cercle** ou un **rectangle** pour préciser la cible.
-3. Clique sur une suggestion ou pose ta question avec **Envoyer à Pi**. La capture annotée et ton brouillon partent immédiatement.
+3. Clique sur **Ajouter au brouillon** pour joindre la capture et écrire ton commentaire. Si tu cliques sur une **suggestion**, Pi reçoit aussitôt la consigne, la capture et ton brouillon.
 
 > Par défaut, le modèle de ta conversation analyse la zone **dès la sélection** pour proposer des [suggestions IA](guide.fr.md#suggestions-ia). Désactive-les avant de sélectionner du contenu sensible.
 

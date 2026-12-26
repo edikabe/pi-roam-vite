@@ -35,7 +35,7 @@ Create panels for two test projects. Check both previews and hot updates. Stop o
 - `src/scripts.ts`: discover and interpret Vite launch profiles without a shell.
 - `src/network.ts`, `src/relay.ts`, `src/share.ts`: LAN interfaces, forwarding and client preview selection.
 - `src/vision.ts`, `src/suggestions.ts` and `src/suggestion-ui.tsx`: test with a faux model, including permission checks, no fallback, stale results and preserving drafts.
-- `src/preview-bridge.ts`, `src/capture.ts`, `src/annotations.ts`, `src/selection.tsx` and `src/delivery.tsx`: test selection, marks, cancellation and submitting once with the PNG. Never send live test messages to a person’s session.
+- `src/preview-bridge.ts`, `src/capture.ts`, `src/annotations.ts`, `src/selection.tsx` and `src/delivery.tsx`: test selection, marks, cancellation, attaching without sending and submitting once on suggestion click. Never send live test messages to a person’s session.
 - `src/dashboard.tsx` and `test/dashboard.test.ts`: active servers, per-panel permissions and stale action checks.
 - `src/runner.ts`: CLI discovery, port reservations and process lifecycle.
 - `src/ui.tsx`, `src/panel.module.css`: shared components and styles.

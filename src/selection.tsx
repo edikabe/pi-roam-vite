@@ -1,16 +1,9 @@
-import {
-	ArrowUpwardIcon,
-	AutoAwesomeIcon,
-	CloseIcon,
-	DrawIcon,
-	UndoIcon,
-	useMessages,
-} from "@earendil-works/pi-roam/v1/web";
+import { AddIcon, AutoAwesomeIcon, CloseIcon, DrawIcon, UndoIcon, useMessages } from "@earendil-works/pi-roam/v1/web";
 import { type PointerEvent, type RefObject, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { inside, type Mark, mark, paint, type Tool } from "./annotations.ts";
 import { type Box, type Point, pixel, png, rectangle, snapshot } from "./capture.ts";
-import { type Recipient, recipient, sendCapture, useRecipient } from "./delivery.tsx";
+import { deliverCapture, type Recipient, recipient, useRecipient } from "./delivery.tsx";
 import { messages } from "./messages.ts";
 import styles from "./panel.module.css";
 import { Ideas } from "./suggestion-ui.tsx";
@@ -28,7 +21,7 @@ export function Capture({
 	const [auto, setAuto] = useState(true);
 	const { t } = useMessages(messages);
 	const [active, setActive] = useState(false);
-	const [notice, setNotice] = useState<"captureFailed" | "attachFailed" | "captureQueued">();
+	const [notice, setNotice] = useState<"captureFailed" | "attachFailed" | "captureQueued" | "captureAdded">();
 	const [source, setSource] = useState("");
 	const [saving, setSaving] = useState(false);
 	const [ready, setReady] = useState(false);
@@ -175,13 +168,12 @@ export function Capture({
 		setDrawing(false);
 		update((v) => v + 1);
 	}
-	async function confirm(prompt?: string) {
+	async function confirm(suggestion?: string) {
 		const img = image.current;
 		const node = frame.current;
 		const signal = request.current?.signal;
 		if (!box || !img || !node || !signal || sending.current) return;
 		const draft = target?.actions.getValue();
-		const promptText = prompt ?? (target?.hasText ? "" : t("defaultPrompt"));
 		sending.current = true;
 		setSaving(true);
 		try {
@@ -190,11 +182,11 @@ export function Capture({
 			if (
 				!target ||
 				target.actions.getValue() !== draft ||
-				!sendCapture(node, link?.field, file, promptText, target)
+				!deliverCapture(node, link?.field, file, suggestion, target)
 			)
 				throw Error();
 			close();
-			setNotice("captureQueued");
+			setNotice(suggestion ? "captureQueued" : "captureAdded");
 		} catch {
 			if (!signal.aborted) {
 				sending.current = false;
@@ -219,15 +211,15 @@ export function Capture({
 	const showIdeas = auto && !!target && !saving;
 
 	const tools = ["selectBox", "arrow", "circle", "outline"] as const;
-	const sendButton = (
+	const draftButton = (
 		<Action
 			tone="primary"
-			iconStart={<ArrowUpwardIcon />}
+			iconStart={<AddIcon />}
 			disabled={saving || drawing || !region}
-			title={target?.hasText ? t("sendDraft") : t("defaultPrompt")}
+			title={t("draftHint")}
 			onClick={() => void confirm()}
 		>
-			{t(target && !target.empty ? "sendDraft" : "addToChat")}
+			{t("addToDraft")}
 		</Action>
 	);
 	const panel = (
@@ -254,7 +246,7 @@ export function Capture({
 							<Action tone="quiet" disabled={saving} onClick={close}>
 								{t("cancel")}
 							</Action>
-							{sendButton}
+							{draftButton}
 						</div>
 					)}
 					{showIdeas && !drawing && target && link && img && box && (
@@ -296,7 +288,7 @@ export function Capture({
 			>
 				{active ? t("cancel") : t("selectArea")}
 			</Action>
-			{active && docked && sendButton}
+			{active && docked && draftButton}
 			<Toggle
 				label={t("autoIdeas")}
 				help={t("ideaPrivacy")}

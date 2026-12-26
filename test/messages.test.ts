@@ -38,13 +38,13 @@ test("a reader changing language gets localized actions, accessibility and clipb
 	const name = "Démo <Vite> 2";
 	assert.equal(t("start"), "Démarrer Vite");
 	assert.equal(t("arrow"), "Flèche");
-	assert.equal(t("addToChat"), "Envoyer à Pi");
+	assert.equal(t("addToDraft"), "Ajouter au brouillon");
 	assert.equal(t("frameTitle", name), `${name} · Aperçu Vite`);
 	assert.equal(t("copied"), "Lien copié");
 	assert.equal(t("networkPicker"), "Réseau à partager");
 	current = language("en");
 	assert.equal(t("arrow"), "Arrow");
-	assert.equal(t("addToChat"), "Send to Pi");
+	assert.equal(t("addToDraft"), "Add to draft");
 	assert.equal(t("start"), "Start Vite");
 	assert.equal(t("frameTitle", name), `${name} · Vite preview`);
 	assert.equal(t("copied"), "Link copied");

@@ -7,7 +7,7 @@ import { ConversationChoice } from "@earendil-works/pi-roam/v1/sessions";
 import { ids, ROOT_CONVERSATION } from "@earendil-works/pi-roam/v1/testing";
 import { pageStandIns, standInValue } from "@earendil-works/pi-roam/v1/testing/page";
 import { useRef, useState } from "react";
-import { composerFor, DraftLink, sendCapture } from "../src/delivery.tsx";
+import { composerFor, DraftLink, deliverCapture } from "../src/delivery.tsx";
 import { Ideas } from "../src/suggestion-ui.tsx";
 import { type Selection, Suggestions } from "../src/suggestions.ts";
 import viteWeb from "../src/web.tsx";
@@ -111,7 +111,7 @@ test("current composer submits the visible suggestion; switching model hides sta
 						project="Golf"
 						profile="dev"
 						pick={(value) => {
-							assert.ok(sendCapture(field, field, file, value, target));
+							assert.ok(deliverCapture(field, field, file, value, target));
 						}}
 					/>
 				)}
@@ -165,16 +165,16 @@ test("current composer submits the visible suggestion; switching model hides sta
 		const current = composerFor(field);
 		assert.ok(current);
 		accept = false;
-		assert.equal(sendCapture(field, field, file, "no upload", current), false);
+		assert.equal(deliverCapture(field, field, file, "no upload", current), false);
 		accept = true;
 
 		const mode = document.createElement("span");
 		mode.dataset.composerChatMode = "on";
 		field.append(mode);
-		assert.equal(sendCapture(field, field, file, "wrong chat", current), false);
+		assert.equal(deliverCapture(field, field, file, "wrong chat", current), false);
 		mode.remove();
 		assert.equal(
-			sendCapture(field, field, file, "wrong session", { ...current, session: ids.session("other") }),
+			deliverCapture(field, field, file, "wrong session", { ...current, session: ids.session("other") }),
 			false,
 		);
 		assert.equal(sent.length, 1);

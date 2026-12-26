@@ -10,7 +10,7 @@ Preview your Vite app beside your Pi Roam chat. **Select an area for Pi to analy
 
 1. Click **Select area** and drag a rectangle over the preview.
 2. Mark the exact element with an **arrow**, **circle** or **rectangle**.
-3. Click a suggestion or ask your own question with **Send to Pi**. Both send the annotated screenshot and your draft immediately.
+3. Click **Add to draft** to attach the screenshot and write your comment. Clicking a **suggestion** immediately sends the prompt, screenshot and current draft to Pi.
 
 > By default, your conversation’s model analyzes the crop **as soon as you select it** to offer [AI suggestions](docs/guide.md#ai-suggestions). Turn them off before selecting sensitive content.
 

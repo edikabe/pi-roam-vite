@@ -55,7 +55,9 @@ Le panneau privilégie `en0` (souvent le Wi-Fi sur Mac) ou une interface sans fi
 
 1. Ouvre l’aperçu intégré à côté d’une seule conversation en mode agent avec les pièces jointes activées. Clique sur **Sélectionner une zone**, puis trace un rectangle. L’image se fige sur place ; l’application continue de tourner derrière.
 2. Ajuste un coin ou retrace la zone. Choisis **Flèche**, **Cercle** ou **Rectangle**, puis fais glisser le pointeur dans la sélection ou touche l’endroit à marquer. **Annuler le dernier tracé** retire un motif. Échap ou **Annuler** abandonne la capture.
-3. **Un clic sur une suggestion ou sur Envoyer à Pi déclenche immédiatement l’envoi.** Une suggestion envoie la consigne affichée et le PNG annoté. Le bouton principal utilise ton texte ou, si tu n’as rien écrit, demande à Pi d’examiner la zone. Dans les deux cas, le brouillon existant est inclus : relis-le avant de cliquer. Pi attend la fin du transfert de l’image avant de transmettre le message.
+3. Pour rédiger ton propre message, clique sur **Ajouter au brouillon**. Le plugin joint la capture annotée sans modifier ton texte ni envoyer le message. Ajoute ton commentaire, puis envoie le message depuis le chat.
+
+**Seul un clic sur une suggestion déclenche l’envoi immédiat.** Relis ton brouillon avant de cliquer : Pi l’envoie avec la consigne affichée et le PNG annoté dès que le transfert est terminé.
 
 Relance les serveurs démarrés avant cette évolution. La CLI de Vite charge une configuration de développement temporaire en dehors du projet. Elle reprend la configuration d’origine et ajoute un petit script à l’aperçu. Sur demande, celui-ci utilise `html2canvas-pro` fourni par le plugin pour reproduire localement la partie visible de la page. Aucun fichier à modifier ni dépendance à installer dans le projet. Certains styles, ressources externes, cadres intégrés et scènes WebGL peuvent être absents ou différer de l’original. Vérifie l’aperçu figé avant de confirmer.
 
@@ -63,7 +65,7 @@ Relance les serveurs démarrés avant cette évolution. La CLI de Vite charge un
 
 Quand **Suggestions IA** est coché (par défaut), une courte pause après le tracé ou l’ajustement d’une zone ou d’une annotation lance l’analyse **avant validation**. Le modèle choisi dans la conversation principale reçoit la zone annotée réduite (576 px maximum sur le grand côté), la position relative des marques, le nom du dossier du projet et le profil de lancement, avec les consignes et la langue de réponse. Aucun chemin complet, fichier source ou historique du chat. Un fournisseur distant peut facturer chaque analyse. Décoche l’option **avant de tracer la zone** pour une capture sans analyse. Annuler ne rappelle pas une image déjà transmise.
 
-La pointe de la flèche ou le centre du dernier motif indique la cible. Les suggestions peuvent proposer d’ajouter, modifier ou supprimer un objet précis, d’améliorer une interface ou d’examiner un bug possible. Tu peux envoyer sans attendre. Le plugin ne change jamais de modèle. Après un changement de modèle, retrace la zone pour utiliser le nouveau.
+La pointe de la flèche ou le centre du dernier motif indique la cible. Les suggestions peuvent proposer d’ajouter, modifier ou supprimer un objet précis, d’améliorer une interface ou d’examiner un bug possible. Tu peux ajouter la capture au brouillon sans attendre les suggestions. Le plugin ne change jamais de modèle. Après un changement de modèle, retrace la zone pour utiliser le nouveau.
 
 ## Tableau de bord Vite
 
