@@ -19,6 +19,12 @@ test("catalogs cover the same keys, with English first and no empty text", () =>
 		["en", "fr"],
 	);
 	assert.deepEqual(Object.keys(catalogs[0].messages).sort(), Object.keys(catalogs[1].messages).sort());
+	for (const [key, text] of Object.entries(catalogs[0].messages)) {
+		const translated = Object.entries(catalogs[1].messages).find(([name]) => name === key)?.[1];
+		assert.equal(typeof translated, typeof text, key);
+		if (typeof text === "function" && typeof translated === "function")
+			assert.equal(translated.length, text.length, key);
+	}
 	for (const { messages } of catalogs) {
 		for (const [key, text] of Object.entries(messages)) {
 			if (typeof text === "string") assert.ok(text.trim(), key);
@@ -31,10 +37,14 @@ test("a reader changing language gets localized actions, accessibility and clipb
 	const t = messages.reading(() => current);
 	const name = "Démo <Vite> 2";
 	assert.equal(t("start"), "Démarrer Vite");
+	assert.equal(t("arrow"), "Flèche");
+	assert.equal(t("addToChat"), "Envoyer à Pi");
 	assert.equal(t("frameTitle", name), `${name} · Aperçu Vite`);
 	assert.equal(t("copied"), "Lien copié");
 	assert.equal(t("networkPicker"), "Réseau à partager");
 	current = language("en");
+	assert.equal(t("arrow"), "Arrow");
+	assert.equal(t("addToChat"), "Send to Pi");
 	assert.equal(t("start"), "Start Vite");
 	assert.equal(t("frameTitle", name), `${name} · Vite preview`);
 	assert.equal(t("copied"), "Link copied");

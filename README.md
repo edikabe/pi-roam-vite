@@ -11,7 +11,7 @@ Choose `dev`, `dev:debug` or another Vite profile from your `package.json` and s
 1. In Pi Roam, open **Plugins → Add plugin** and enter `git:github.com/edikabe/pi-roam-vite`. Reload the Pi page once after installation.
 2. Open a session in a **trusted local Vite project** with its dependencies already installed.
 3. Ask the agent: **“Create a Vite panel for this session and open it beside the conversation without starting it.”**
-4. If **Launch profile** appears, choose a [launch profile](#launch-profiles). Click **Start Vite** and wait for **Running**. Edit a source file to see the preview update.
+4. Check the project folder, [launch profile](#launch-profiles) and preferred port. Click **Start Vite** and wait for **Running**. Edit a source file to see the preview update.
 5. Optional: check **Share on the network** and [scan the QR code](#preview-on-a-phone-or-tablet) from a phone on the same network.
 
 Creating a panel without starting it leaves the server idle. Closing the panel keeps the server running; deleting the Thing or unloading the plugin stops the process it manages.
@@ -22,11 +22,19 @@ Creating a panel without starting it leaves the server idle. Closing the panel k
 
 **Upgrading from 0.2:** The plugin ID changed in 0.3. Before upgrading, note each panel’s folder, port and LAN setting, then stop its server. Install the new plugin and recreate the panels. The new ID does not automatically inherit existing Things. See the [changelog](CHANGELOG.md).
 
-## Add a preview region to a draft
+## Annotate and send a preview region
 
-Open the integrated preview beside one conversation with attachments enabled. Click **Select area**, then drag a rectangle directly over the preview. The image freezes in place; the app keeps running behind it. Drag a corner to resize or draw again. **Add to chat** attaches just the selected PNG to the draft, without sending a message. Press Escape or **Cancel** to discard it. No screen sharing, clipboard or file picker is involved.
+1. Open the integrated preview beside one conversation in agent mode with attachments enabled. Click **Select area**, then drag a rectangle. The image freezes in place; the app keeps running behind it.
+2. Adjust a corner or draw a new selection. Choose **Arrow**, **Circle** or **Rectangle**, then drag inside the selection or tap to place a mark. Use **Undo last mark** to remove a stroke. Press Escape or **Cancel** to discard the capture.
+3. **Clicking a suggestion or Send to Pi submits the message immediately.** A suggestion sends the displayed instruction and the annotated PNG. The main button uses your draft, or asks Pi to examine the highlighted region if there is no text. Both actions include the existing draft. Review it before clicking. Pi waits for the image upload before delivering the message.
 
-Restart servers created before this feature. The Vite CLI loads a temporary development configuration outside the project. It delegates to the original configuration and adds a small preview script. On request, the script uses `html2canvas-pro` from the plugin to render the visible page locally. No install or edits in the project. This is not a pixel-perfect screen capture: some CSS, cross-origin resources, embedded frames and WebGL scenes may look different or be missing. Check the frozen preview before confirming. The integration relies on Pi’s conversation drop zone.
+Restart servers created before this feature. The Vite CLI loads a temporary development configuration outside the project. It delegates to the original configuration and adds a small preview script. On request, the script uses `html2canvas-pro` from the plugin to render the visible page locally. No install or edits in the project. This is not a pixel-perfect screen capture: some CSS, cross-origin resources, embedded frames and WebGL scenes may look different or be missing. Check the frozen preview before confirming.
+
+### AI suggestions
+
+With **AI suggestions** checked (the default), a short pause after drawing or adjusting a rectangle or annotation starts analysis **before confirmation**. The annotated crop (up to 576 px on its longest side), relative mark positions, project folder name and launch profile go to the main conversation’s selected model, with the language and instructions for suggesting edits. No full paths, source files or chat history. Remote requests can incur provider charges. Uncheck the option **before drawing** for a capture without analysis. Cancelling cannot recall an image already sent.
+
+The arrow tip or center of the latest mark identifies the target. Suggestions can include adding, changing or removing a specific object, improving a layout or investigating a possible bug. You can send without waiting. The plugin never switches models. After a model change, redraw the region to use the new one.
 
 ## Vite Dashboard
 
@@ -61,7 +69,7 @@ The plugin turns `--open` into the preview URL instead of opening a browser on t
 
 ## Configure a project
 
-Stop the server to reveal the settings. Expand the project summary, edit the settings, then click **Start Vite** to save and start in one step. Settings belong to the panel, not the project repository.
+Stop the server to reveal the settings. The form shows the project folder, launch profile, port and network sharing together. Edit the settings, then click **Start Vite** to save and start in one step. Settings belong to the panel, not the project repository.
 
 | Setting | Default | Options |
 | --- | --- | --- |

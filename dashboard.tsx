@@ -1,20 +1,32 @@
-import { Button } from "@earendil-works/elanor-react";
-import { ErrorLine, type ThingViewProps, useLinks, useMessages } from "@earendil-works/pi-roam/v1/web";
+import {
+	ArrowUpwardIcon,
+	ComputerIcon,
+	ErrorLine,
+	LanIcon,
+	OpenInNewIcon,
+	RefreshIcon,
+	RestartAltIcon,
+	StopCircleIcon,
+	type ThingViewProps,
+	useLinks,
+	useMessages,
+} from "@earendil-works/pi-roam/v1/web";
 import { usePaneShown } from "@earendil-works/pi-roam/v1/web/layout";
 import { QRCodeSVG } from "qrcode.react";
-import { useEffect, useEffectEvent, useRef, useState } from "react";
+import { type ReactNode, useEffect, useEffectEvent, useRef, useState } from "react";
 import type { Dashboard, InstanceRow } from "./contract.ts";
 import { messages } from "./messages.ts";
+import styles from "./panel.module.css";
 import { usePanelAction } from "./panel-action.ts";
 import { previewMode } from "./share.ts";
+import { Action, Brand } from "./ui.tsx";
 
-const line = { display: "flex", gap: 10, flexWrap: "wrap", alignItems: "center" } as const;
 const keyOf = (row: InstanceRow) => `${row.thing}:${row.startedAt}`;
 export function DashboardPage({ held }: ThingViewProps<typeof Dashboard>) {
 	return held.can.control ? <ServerList control={held.can.control} /> : null;
 }
 type Controls = NonNullable<ThingViewProps<typeof Dashboard>["held"]["can"]["control"]>;
-export function ServerList({ control }: { control: Controls }) {
+export function ServerList({ control, back }: { control: Controls; back?: ReactNode }) {
 	const { t, locale } = useMessages(messages);
 	const [rows, setRows] = useState<InstanceRow[]>();
 	const [confirm, setConfirm] = useState<InstanceRow[]>();
@@ -66,48 +78,72 @@ export function ServerList({ control }: { control: Controls }) {
 	}
 	const count = (n: number) => n.toLocaleString(locale);
 	return (
-		<section lang={locale} style={{ display: "grid", gap: 12, alignContent: "start", minWidth: 0 }}>
-			<header style={line}>
-				<strong style={{ marginRight: "auto" }}>{t("active", count(active.length))}</strong>
-				<Button disabled={read.pending || write.pending} onClick={() => void refresh()}>
-					{t("refresh")}
-				</Button>
-				{targets.length > 0 && !current && (
-					<Button disabled={write.pending} onClick={() => setConfirm(targets)}>
-						{t("stopAll")}
-					</Button>
-				)}
+		<section lang={locale} className={styles.board}>
+			{back && <div>{back}</div>}
+			<header className={styles.header}>
+				<div className={styles.identity}>
+					<Brand />
+					<strong>{t("active", count(active.length))}</strong>
+				</div>
+				<div className={styles.row}>
+					<Action
+						iconStart={<RefreshIcon />}
+						disabled={read.pending || write.pending}
+						onClick={() => void refresh()}
+					>
+						{t("refresh")}
+					</Action>
+					{targets.length > 0 && !current && (
+						<Action
+							iconStart={<StopCircleIcon />}
+							tone="danger"
+							disabled={write.pending}
+							onClick={() => setConfirm(targets)}
+						>
+							{t("stopAll")}
+						</Action>
+					)}
+				</div>
 			</header>
 			{current && (
-				<div
-					role="alert"
-					style={{ border: "1px solid #d88a46", borderRadius: 10, padding: 12, display: "grid", gap: 8 }}
-				>
+				<div role="alert" className={styles.confirm}>
 					<strong>{t("confirmAll", count(current.length))}</strong>
 					{current.map((r) => (
-						<span style={{ overflowWrap: "anywhere" }} key={keyOf(r)}>
+						<code key={keyOf(r)}>
 							{r.folder} · :{new URL(r.url).port}
-						</span>
+						</code>
 					))}
-					<div style={line}>
-						<Button onClick={() => setConfirm(undefined)}>{t("cancel")}</Button>
-						<Button disabled={!current.length || write.pending} onClick={() => void operate(current, false)}>
+					<div className={styles.row}>
+						<Action onClick={() => setConfirm(undefined)}>{t("cancel")}</Action>
+						<Action
+							tone="danger"
+							iconStart={<StopCircleIcon />}
+							disabled={!current.length || write.pending}
+							onClick={() => void operate(current, false)}
+						>
 							{t("confirm")}
-						</Button>
+						</Action>
 					</div>
 				</div>
 			)}
 			<ErrorLine text={write.error ?? read.error} />
 			{!rows && !read.error && <output>{t("scan")}</output>}
-			{rows && !rows.length && <p>{t("noneRunning")}</p>}
-			{active.map((row) => (
-				<ServerCard
-					key={keyOf(row)}
-					row={row}
-					busy={write.pending || !!current}
-					run={(restart) => void operate([row], restart)}
-				/>
-			))}
+			{rows && !rows.length && (
+				<p className={styles.empty}>
+					<ComputerIcon />
+					{t("noneRunning")}
+				</p>
+			)}
+			<div className={styles.cards}>
+				{active.map((row) => (
+					<ServerCard
+						key={keyOf(row)}
+						row={row}
+						busy={write.pending || !!current}
+						run={(restart) => void operate([row], restart)}
+					/>
+				))}
+			</div>
 		</section>
 	);
 }
@@ -126,57 +162,58 @@ function ServerCard({ row, busy, run }: { row: InstanceRow; busy: boolean; run: 
 			? format(minutes, "minute")
 			: `${format(Math.floor(minutes / 60), "hour")} ${format(minutes % 60, "minute")}`;
 	return (
-		<article
-			style={{
-				display: "grid",
-				gap: 8,
-				minWidth: 0,
-				padding: 14,
-				border: "1px solid #8885",
-				borderRadius: 12,
-				overflowWrap: "anywhere",
-			}}
-		>
-			<div style={line}>
-				<span style={{ color: "#18ae88" }} aria-hidden="true">
-					●
-				</span>
-				<strong style={{ flex: 1 }}>{row.folder.split("/").filter(Boolean).pop()}</strong>
-				<code>:{port}</code>
+		<article className={styles.card}>
+			<div className={styles.row}>
+				<strong>{row.folder.split("/").filter(Boolean).pop()}</strong>
+				<code className={styles.status} data-phase="running">
+					:{port}
+				</code>
 			</div>
 			<small>{row.folder}</small>
-			<div style={line}>
+			<div className={styles.meta}>
 				<code>{row.script ? `npm run ${row.script}` : t("direct")}</code>
-				<span>{row.lanUrl ? t("network") : t("localOnlyLabel")}</span>
-				<small>{t("since", duration)}</small>
+				<span>
+					{row.lanUrl ? <LanIcon /> : <ComputerIcon />}
+					{row.lanUrl ? t("network") : t("localOnlyLabel")}
+				</span>
+				<span>{t("since", duration)}</span>
 			</div>
 			{url && (
-				<a href={url} target="_blank" rel="noopener noreferrer">
-					{url} ↗
+				<a className={styles.address} href={url} target="_blank" rel="noopener noreferrer">
+					{url}
+					<OpenInNewIcon />
 				</a>
 			)}
-			<div style={line}>
-				<a href={links.href({ kind: "thing", workspace: row.workspace, thing: row.thing })}>{t("openPanel")}</a>
-				{row.lanUrl && <Button onClick={() => setQr(!qr)}>{qr ? t("hideQr") : t("qr")}</Button>}
-				{row.canControl && (
-					<>
-						<Button disabled={busy} onClick={() => run(true)}>
-							{t("restart")}
-						</Button>
-						<Button disabled={busy} onClick={() => run(false)}>
-							{t("stop")}
-						</Button>
-					</>
-				)}
-			</div>
 			{qr && row.lanUrl && (
-				<div style={line}>
+				<div className={styles.lan}>
 					<QRCodeSVG value={row.lanUrl} size={160} marginSize={4} title={t("networkQr")} />
-					<a href={row.lanUrl} target="_blank" rel="noopener noreferrer">
-						{row.lanUrl} ↗
+					<a className={styles.address} href={row.lanUrl} target="_blank" rel="noopener noreferrer">
+						{row.lanUrl}
+						<OpenInNewIcon />
 					</a>
 				</div>
 			)}
+			<div className={styles.actions}>
+				<a className={styles.open} href={links.href({ kind: "thing", workspace: row.workspace, thing: row.thing })}>
+					{t("openPanel")}
+					<ArrowUpwardIcon />
+				</a>
+				{row.lanUrl && (
+					<Action aria-expanded={qr} onClick={() => setQr(!qr)}>
+						{qr ? t("hideQr") : t("qr")}
+					</Action>
+				)}
+				{row.canControl && (
+					<>
+						<Action iconStart={<RestartAltIcon />} disabled={busy} onClick={() => run(true)}>
+							{t("restart")}
+						</Action>
+						<Action iconStart={<StopCircleIcon />} disabled={busy} tone="danger" onClick={() => run(false)}>
+							{t("stop")}
+						</Action>
+					</>
+				)}
+			</div>
 		</article>
 	);
 }

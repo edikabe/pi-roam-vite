@@ -1,3 +1,4 @@
+import { type Mark, paint } from "./annotations.ts";
 export type Point = { x: number; y: number };
 export type Box = Point & { width: number; height: number };
 export function rectangle(a: Point, b: Point): Box {
@@ -41,13 +42,19 @@ export function snapshot(frame: HTMLIFrameElement, signal: AbortSignal) {
 		}
 	});
 }
-export function png(source: HTMLImageElement, box: Box) {
+export function png(source: HTMLImageElement, box: Box, limit = Infinity, marks: readonly Mark[] = []) {
 	const canvas = document.createElement("canvas");
-	canvas.width = box.width;
-	canvas.height = box.height;
+	const scale = Math.min(1, limit / Math.max(box.width, box.height));
+	canvas.width = Math.max(1, Math.round(box.width * scale));
+	canvas.height = Math.max(1, Math.round(box.height * scale));
 	const ctx = canvas.getContext("2d");
 	if (!ctx) throw Error();
-	ctx.drawImage(source, box.x, box.y, box.width, box.height, 0, 0, box.width, box.height);
+	ctx.drawImage(source, box.x, box.y, box.width, box.height, 0, 0, canvas.width, canvas.height);
+	if (marks.length) {
+		ctx.scale(canvas.width / box.width, canvas.height / box.height);
+		ctx.translate(-box.x, -box.y);
+		paint(ctx, box, marks);
+	}
 	return new Promise<File>((resolve, reject) =>
 		canvas.toBlob(
 			(blob) =>
@@ -56,21 +63,11 @@ export function png(source: HTMLImageElement, box: Box) {
 		),
 	);
 }
-// Pi keeps the composer handle private. Use the conversation's existing AttachDrop
-// zone, never a global editor or a different conversation after navigation.
+// Limit delivery to a single composer beside this preview, never a global editor.
 export function destination(element: Element) {
 	const session = element.closest("[data-coding-session]");
 	const zones = session?.querySelectorAll<HTMLElement>("[data-attach-drop]");
 	if (zones?.length !== 1) return;
-	return zones[0].querySelector<HTMLElement>("[data-composer-field]") ?? undefined;
-}
-export function attach(element: Element, field: HTMLElement | undefined, file: File) {
-	if (!field || !field.isConnected || destination(element) !== field) return false;
-	const zone = field.closest("[data-attach-drop]");
-	if (!zone) return false;
-	const data = new DataTransfer();
-	data.items.add(file);
-	const drop = new Event("drop", { bubbles: true, cancelable: true });
-	Object.defineProperty(drop, "dataTransfer", { value: data });
-	return !zone.dispatchEvent(drop);
+	const fields = zones[0].querySelectorAll<HTMLElement>("[data-composer-field]");
+	return fields.length === 1 ? fields[0] : undefined;
 }

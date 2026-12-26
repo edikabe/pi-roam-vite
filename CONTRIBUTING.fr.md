@@ -34,7 +34,8 @@ Créez deux Things dans deux projets de test, vérifiez l’aperçu et le rechar
 - `server.ts` : accès à la machine, stockage par Thing et origines autorisées pour les cadres.
 - `scripts.ts` : détection et lecture des profils de lancement Vite sans shell.
 - `network.ts`, `relay.ts`, `share.ts` : interfaces réseau, relais et choix de l’aperçu côté client.
-- `preview-bridge.ts`, `capture.ts` et `selection.tsx` : tester la sélection dans l’aperçu, l’annulation, le recadrage et deux ajouts sans envoi.
+- `vision.ts`, `suggestions.ts` et `suggestion-ui.tsx` : tester avec un modèle simulé les permissions, l’absence de repli, les réponses périmées et la préservation du brouillon.
+- `preview-bridge.ts`, `capture.ts`, `annotations.ts`, `selection.tsx` et `delivery.tsx` : tester la sélection, les annotations, l’annulation et l’envoi unique avec le PNG. Ne jamais envoyer de message de test dans une vraie conversation.
 - `dashboard.tsx` et `test/dashboard.test.ts` : instances actives, permissions par panneau et rejet des actions périmées.
 - `runner.ts` : résolution du CLI, réservation de port et cycle de vie du processus.
 - `web.tsx` : vue, réglages et diagnostic des blocages de l’aperçu.

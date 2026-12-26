@@ -5,7 +5,7 @@ import { ids } from "@earendil-works/pi-roam/v1/testing";
 import { pageStandIns, standIn, standInValue } from "@earendil-works/pi-roam/v1/testing/page";
 import { PageView, usePageView } from "@earendil-works/pi-roam/v1/web";
 import { AttachDrop } from "@earendil-works/pi-roam/v1/web/transcript";
-import { attach, destination } from "../capture.ts";
+import { destination } from "../capture.ts";
 import { Dashboard, empty, type OperationArgs, Overview, Preview, Server } from "../contract.ts";
 import { invalidRequest } from "../messages.ts";
 import { Capture } from "../selection.tsx";
@@ -57,6 +57,12 @@ test("the same panel localizes settings, status and refusals without losing form
 		const { screen } = page;
 		await screen.findByText("Node.js not found.");
 		const port = screen.getByLabelText("Preferred port");
+		const launch = screen.getByLabelText("Launch profile");
+		const form = port.closest("form");
+		assert.ok(form);
+		assert.equal(launch.closest("form"), form);
+		assert.equal(screen.getByRole("button", { name: "Start Vite" }).closest("form"), form);
+		await page.user.selectOptions(port, "5178");
 		const field = screen.getByLabelText("Project folder");
 		const share = screen.getByRole("checkbox", { name: "Share on the network" });
 		await page.user.type(field, "demo");
@@ -66,6 +72,8 @@ test("the same panel localizes settings, status and refusals without losing form
 		page.behavior.setLanguage("fr-CA");
 		await screen.findByText("Node.js introuvable.");
 		assert.equal(screen.getByLabelText("Port préféré"), port);
+		assert.equal(screen.getByDisplayValue("5178"), port);
+		assert.equal(screen.getByLabelText("Lancement"), launch);
 		assert.equal(screen.getByLabelText("Dossier du projet"), field);
 		assert.equal(screen.getByDisplayValue("demo"), field);
 		assert.equal(screen.getByRole("checkbox", { name: "Ouvrir sur le réseau" }), share);
@@ -215,30 +223,7 @@ test("in-place selection is localized and cancellation leaves the composer untou
 		assert.equal(frame.current.querySelector("canvas"), null);
 		const field = destination(frame.current);
 		assert.equal(field?.textContent, "Draft");
-		const file = new File(["sample"], "capture.png", { type: "image/png" });
-		const transfer = Object.getOwnPropertyDescriptor(globalThis, "DataTransfer");
-		try {
-			if (typeof DataTransfer === "undefined")
-				Object.defineProperty(globalThis, "DataTransfer", {
-					configurable: true,
-					value: class {
-						files: File[] = [];
-						types = ["Files"];
-						getData() {
-							return "";
-						}
-						items = { add: (file: File) => this.files.push(file) };
-					},
-				});
-			assert.equal(attach(frame.current, field, file), true);
-			assert.equal(attach(frame.current, field, file), true);
-			field?.remove();
-			assert.equal(attach(frame.current, field, file), false);
-			assert.deepEqual(files, [file, file]);
-			assert.equal(field?.textContent, "Draft");
-		} finally {
-			if (!transfer) Reflect.deleteProperty(globalThis, "DataTransfer");
-		}
+		assert.deepEqual(files, []);
 		// The SDK's transcript, unlike Vite, lacks a French dropFiles string.
 		assert.deepEqual(
 			page.errors.filter(

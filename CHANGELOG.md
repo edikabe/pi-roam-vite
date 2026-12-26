@@ -2,8 +2,11 @@
 
 ## [Unreleased]
 
-- **English:** Select a rectangle directly in the integrated preview and attach its PNG to the draft without sharing the screen.
-- **Français :** Sélectionne un rectangle directement dans l’aperçu intégré et joins le PNG au brouillon sans partager l’écran.
+- **English:** The launch form groups the project folder, profile, port and sharing controls. The preview toolbar and server cards use consistent icons, status badges and responsive layouts in both themes.
+- **Français :** Le formulaire de démarrage regroupe dossier, profil, port et partage. La barre d’outils et les fiches des serveurs reprennent les mêmes icônes et pastilles d’état, avec un affichage adapté aux panneaux étroits et aux deux thèmes.
+
+- **English:** Select a region in a taller preview and mark it with arrows, circles or rectangles. Optional AI suggestions use the current conversation model and focus on the marked element. Picking a suggestion or pressing Send submits the annotated PNG and the current draft immediately.
+- **Français :** Sélectionne une zone dans un aperçu plus haut et ajoute des flèches, cercles ou rectangles. Les suggestions IA facultatives ciblent l’élément marqué avec le modèle de la conversation. Cliquer sur une suggestion ou sur Envoyer transmet immédiatement le PNG annoté et le brouillon courant.
 
 ## [0.6.0]
 

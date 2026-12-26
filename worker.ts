@@ -8,11 +8,12 @@ import {
 	thingTools,
 } from "@earendil-works/pi-roam/v1/worker/harness";
 import { Config, Dashboard, DashboardId, Instances, Networks, Server, ServerId, Status } from "./contract.ts";
-
 import { english, statusText } from "./messages.ts";
+import { serveSuggestions } from "./vision.ts";
 
 const options = { folder: opt(str()), port: opt(int()), lan: opt(bool()), binding: opt(str()) };
-export default defineFacet((_host, self) => {
+export default defineFacet((host, self) => {
+	serveSuggestions(host, self);
 	thingTools(self, Dashboard, {
 		description: "Vite Dashboard: running servers managed by this plugin and visible to this caller.",
 		tools: ({ here }) => [

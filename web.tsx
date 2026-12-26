@@ -1,15 +1,41 @@
-import { Button } from "@earendil-works/elanor-react";
 import { defineFacet, Translations } from "@earendil-works/pi-roam/v1";
-import { ErrorLine, MonitoringIcon, type ThingViewProps, thingPage, useMessages } from "@earendil-works/pi-roam/v1/web";
+import {
+	AppsIcon,
+	ArrowBackIcon,
+	BoltIcon,
+	ComputerIcon,
+	ErrorIcon,
+	ErrorLine,
+	FolderOpenIcon,
+	InfoIcon,
+	LanIcon,
+	LinkIcon,
+	MonitoringIcon,
+	OpenInNewIcon,
+	RefreshIcon,
+	RestartAltIcon,
+	SettingsEthernetIcon,
+	StopCircleIcon,
+	TerminalIcon,
+	type ThingViewProps,
+	thingPage,
+	useMessages,
+} from "@earendil-works/pi-roam/v1/web";
+import { composerPart } from "@earendil-works/pi-roam/v1/web/transcript";
 import { QRCodeSVG } from "qrcode.react";
 import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { Dashboard, Overview, Preview, ports, Server } from "./contract.ts";
 import { DashboardPage, ServerList } from "./dashboard.tsx";
+import { DraftLink } from "./delivery.tsx";
 import { messages, statusText } from "./messages.ts";
+import styles from "./panel.module.css";
 import { usePanelAction } from "./panel-action.ts";
+import { vite } from "./plugin.ts";
 import { Capture } from "./selection.tsx";
 import { liveLink, preferred, previewMode } from "./share.ts";
+import { Action, Brand, Field, Toggle } from "./ui.tsx";
 export default defineFacet((_host, self) => {
+	composerPart(self, { slot: "controls", part: vite.id("draft-link"), component: DraftLink });
 	thingPage(self, Server, {
 		title: messages.message("title"),
 		icon: MonitoringIcon,
@@ -33,7 +59,7 @@ function Screen({ held }: ThingViewProps<typeof Server, ["status", "config"]>) {
 	const control = held.can.control;
 	const action = usePanelAction(held);
 	const frame = useRef<HTMLDivElement>(null);
-	const settings = useRef<HTMLFormElement>(null);
+
 	const [folderDraft, setFolderDraft] = useState<string>();
 	const folder = folderDraft ?? config.folder;
 	const [selected, selectScript] = useState<string>();
@@ -104,33 +130,82 @@ function Screen({ held }: ThingViewProps<typeof Server, ["status", "config"]>) {
 	const [revision, reload] = useState(0);
 	const live = phase === "running";
 	const [overview, setOverview] = useState(false);
+
+	const sharing = Boolean(binding) || choices !== null;
+	const network = control && (
+		<Toggle
+			label={t("share")}
+			help={t("shareWarning")}
+			icon={<LanIcon />}
+			wide={!live}
+			checked={sharing}
+			disabled={action.pending}
+			onChange={(checked) => void toggle(checked)}
+		/>
+	);
+	const interfaces =
+		choices &&
+		(choices.length ? (
+			<Field label={t("networkPicker")} icon={<LanIcon />} select>
+				<select defaultValue="" onChange={(e) => changeNetwork(e.target.value)}>
+					<option value="" disabled>
+						{t("chooseInterface")}
+					</option>
+					{choices.map((n) => (
+						<option key={n.id} value={n.id}>
+							{n.name} · {n.address}
+						</option>
+					))}
+				</select>
+			</Field>
+		) : (
+			<small className={styles.warning}>{t("noAddresses")}</small>
+		));
+	const showServers = overview && !!control;
 	return (
-		<>
-			{overview && control && (
-				<div style={{ display: "grid", gap: 14 }}>
-					<div>
-						<Button onClick={() => setOverview(false)}>← {t("back")}</Button>
-					</div>
-					<ServerList control={control} />
-				</div>
+		<div className={styles.panel} lang={locale ?? "en"}>
+			{showServers && (
+				<ServerList
+					control={control}
+					back={
+						<Action tone="quiet" iconStart={<ArrowBackIcon />} onClick={() => setOverview(false)}>
+							{t("back")}
+						</Action>
+					}
+				/>
 			)}
-			<div style={{ display: overview && control ? "none" : "contents" }}>
-				<div
-					lang={locale ?? "en"}
-					style={{ display: "flex", flexDirection: "column", gap: 12, height: "100%", minHeight: "60vh" }}
-				>
-					<div style={{ display: "flex", gap: 10, alignItems: "center", flexWrap: "wrap" }}>
-						<strong title={config.folder}>{name}</strong>
-						{control && <Button onClick={() => setOverview(true)}>{t("servers")}</Button>}
-						<output>
-							<span style={{ color: live ? "#18ae88" : "#999" }}>●</span> {statusText(t, phase)}
-						</output>
-						{control && phase === "running" && (
+			<div className={styles.screen} data-live={live} hidden={showServers}>
+				<header className={styles.header}>
+					<div className={styles.identity}>
+						<Brand />
+						<div className={styles.name}>
+							<div className={styles.row}>
+								<strong title={config.folder}>{name}</strong>
+								<output className={styles.status} data-phase={phase}>
+									{statusText(t, phase)}
+								</output>
+							</div>
+							{live && config.script && <code className={styles.command}>npm run {config.script}</code>}
+						</div>
+					</div>
+					<div className={styles.row}>
+						{control && (
+							<Action iconStart={<AppsIcon />} onClick={() => setOverview(true)}>
+								{t("servers")}
+							</Action>
+						)}
+						{control && live && (
 							<>
-								<Button pending={action.pending} onClick={() => action.run((ctx) => control.restart(ctx))}>
+								<Action
+									iconStart={<RestartAltIcon />}
+									pending={action.pending}
+									onClick={() => action.run((ctx) => control.restart(ctx))}
+								>
 									{t("restart")}
-								</Button>
-								<Button
+								</Action>
+								<Action
+									tone="danger"
+									iconStart={<StopCircleIcon />}
 									pending={action.pending}
 									onClick={() => {
 										setChoices(null);
@@ -139,132 +214,80 @@ function Screen({ held }: ThingViewProps<typeof Server, ["status", "config"]>) {
 									}}
 								>
 									{t("stop")}
-								</Button>
+								</Action>
 							</>
 						)}
-						{live && config.script && <code>npm run {config.script}</code>}
-						{control && stopped && !waiting && (scripts.length > 0 || Boolean(script)) && (
-							<label>
-								{t("launch")}{" "}
-								<select value={script} disabled={action.pending} onChange={(e) => selectScript(e.target.value)}>
-									<option value="">{t("direct")}</option>
-									{missing && !scripts.some((s) => s.name === script) && (
-										<option disabled value={script}>
-											npm run {script} · {t("missing")}
-										</option>
-									)}
-									{scripts.map((s) => (
-										<option key={s.name} value={s.name} disabled={!s.supported}>
-											npm run {s.name}
-											{!s.supported ? ` · ${t("unsupported")}` : s.path ? ` → ${s.path}` : ""}
-										</option>
-									))}
-								</select>
-							</label>
-						)}
-						{control && stopped && (
-							<Button
-								pending={action.pending}
-								disabled={choices !== null || waiting || Boolean(missing)}
-								onClick={() => settings.current?.requestSubmit()}
-							>
-								{t("start")}
-							</Button>
-						)}
-						{control && (live || phase === "idle" || phase === "error") && (
-							<label style={{ display: "inline-flex", gap: 6, alignItems: "center" }} title={t("shareWarning")}>
-								<input
-									type="checkbox"
-									checked={Boolean(binding) || choices !== null}
-									disabled={action.pending}
-									onChange={(e) => void toggle(e.target.checked)}
-								/>
-								{t("share")}
-							</label>
-						)}
-						{choices &&
-							(choices.length ? (
-								<select
-									aria-label={t("networkPicker")}
-									defaultValue=""
-									onChange={(e) => changeNetwork(e.target.value)}
-								>
-									<option value="" disabled>
-										{t("chooseInterface")}
-									</option>
-									{choices.map((n) => (
-										<option key={n.id} value={n.id}>
-											{n.name} · {n.address}
-										</option>
-									))}
-								</select>
-							) : (
-								<small>{t("noAddresses")}</small>
-							))}
-						{!overview && live && inline && <Capture key={`${revision}:${url}`} frame={frame} />}
-						{live && inline && <Button onClick={() => reload((v) => v + 1)}>{t("refresh")}</Button>}
 					</div>
-					<ErrorLine text={action.error ?? lookup.error} />
-					{live && inline && (
-						<div style={{ display: "flex", gap: 16, alignItems: "center", flexWrap: "wrap" }}>
-							<div style={{ display: "grid", gap: 8 }}>
-								<span>
-									{t("local")} ·{" "}
-									<a href={url} target="_blank" rel="noreferrer">
-										{url} ↗
-									</a>
-								</span>
-								{shared && <ShareLink key={lanUrl} url={lanUrl} />}
-							</div>
-							{shared && <QRCodeSVG value={lanUrl} size={148} marginSize={4} level="M" title={t("phoneQr")} />}
-						</div>
-					)}
-					{detail && <pre style={{ whiteSpace: "pre-wrap" }}>{statusText(t, detail)}</pre>}
-					{control && (phase === "idle" || phase === "error") && (
-						<details key={JSON.stringify(config)} open={!config.folder || undefined}>
-							<summary style={{ cursor: "pointer", overflowWrap: "anywhere" }}>
-								{config.folder || t("configure")} · {config.port || t("autoPort")} ·{" "}
-								{binding || t("thisDevice")}
-							</summary>
-							<form
-								ref={settings}
-								style={{ display: "grid", gap: 12, padding: "14px 0" }}
-								onSubmit={(e) => {
-									e.preventDefault();
-									if (waiting || missing || choices !== null) return;
-									const data = new window.FormData(e.currentTarget);
-									setChoices(null);
-									setDraft(undefined);
-									action.run((ctx) =>
-										control.launch(
-											{
-												folder: String(data.get("folder")).trim(),
-												script,
-												port: Number(data.get("port")),
-												lan: Boolean(binding),
-												...(binding ? { binding } : {}),
-											},
-											ctx,
-										),
-									);
-								}}
-							>
-								<label>
-									{t("projectFolder")}
-									<input
-										required
-										style={{ display: "block", width: "100%", boxSizing: "border-box", padding: 8 }}
-										name="folder"
-										placeholder={t("folderPlaceholder")}
-										defaultValue={config.folder}
-										onChange={(e) => {
-											setFolderDraft(e.target.value.trim());
-											selectScript(undefined);
-										}}
-									/>
-								</label>
-								<label>
-									{t("port")}{" "}
+				</header>
+				<ErrorLine text={action.error ?? lookup.error} />
+				{detail && (
+					<div role="alert" className={styles.alert}>
+						<ErrorIcon />
+						{statusText(t, detail)}
+					</div>
+				)}
+				{control && stopped && (
+					<form
+						className={styles.form}
+						key={JSON.stringify(config)}
+						onSubmit={(e) => {
+							e.preventDefault();
+							if (action.pending || waiting || missing || choices !== null) return;
+							const data = new window.FormData(e.currentTarget);
+							setChoices(null);
+							setDraft(undefined);
+							action.run((ctx) =>
+								control.launch(
+									{
+										folder: String(data.get("folder")).trim(),
+										script,
+										port: Number(data.get("port")),
+										lan: Boolean(binding),
+										...(binding ? { binding } : {}),
+									},
+									ctx,
+								),
+							);
+						}}
+					>
+						<div className={styles.fields}>
+							<Field label={t("projectFolder")} icon={<FolderOpenIcon />}>
+								<input
+									required
+									name="folder"
+									autoCapitalize="none"
+									spellCheck={false}
+									autoComplete="off"
+									placeholder={t("folderPlaceholder")}
+									defaultValue={config.folder}
+									onChange={(e) => {
+										setFolderDraft(e.target.value.trim());
+										selectScript(undefined);
+									}}
+								/>
+							</Field>
+							<div className={styles.pair}>
+								<Field label={t("launch")} icon={<TerminalIcon />} select>
+									<select
+										value={script}
+										disabled={waiting || action.pending}
+										onChange={(e) => selectScript(e.target.value)}
+									>
+										<option value="">{waiting ? t("loading") : t("direct")}</option>
+										{missing && !scripts.some((s) => s.name === script) && (
+											<option disabled value={script}>
+												npm run {script} · {t("missing")}
+											</option>
+										)}
+										{scripts.map((s) => (
+											<option key={s.name} value={s.name} disabled={!s.supported}>
+												npm run {s.name}
+												{!s.supported ? ` · ${t("unsupported")}` : s.path ? ` → ${s.path}` : ""}
+											</option>
+										))}
+									</select>
+								</Field>
+								<Field label={t("port")} icon={<SettingsEthernetIcon />} select>
 									<select name="port" defaultValue={config.port}>
 										<option value={0}>{t("automatic")}</option>
 										{ports.map((n) => (
@@ -273,57 +296,99 @@ function Screen({ held }: ThingViewProps<typeof Server, ["status", "config"]>) {
 											</option>
 										))}
 									</select>
-								</label>
-								<small>{t("trustWarning")}</small>
-								<small>{t("saveOnStart")}</small>
-							</form>
-						</details>
-					)}
-					{live && !inline && (
-						<section
-							style={{
-								display: "grid",
-								justifyItems: "center",
-								gap: 16,
-								textAlign: "center",
-								padding: "24px 8px",
-								overflowWrap: "anywhere",
-							}}
-						>
-							{mode === "external" ? (
-								<>
-									<QRCodeSVG value={lanUrl} size={222} marginSize={4} level="M" title={t("networkQr")} />
-									<a
-										href={lanUrl}
-										target="_blank"
-										rel="noopener noreferrer"
-										style={{ fontWeight: 600, fontSize: "1.1em" }}
-									>
-										{t("openBrowser")} ↗
-									</a>
-									<ShareLink key={lanUrl} url={lanUrl} />
-									<small>{t("sameNetwork")}</small>
-								</>
-							) : (
-								<p>{t("remoteHint")}</p>
+								</Field>
+							</div>
+							<div className={styles.sharing}>
+								{network}
+								{interfaces}
+								{binding && <code className={styles.binding}>{binding}</code>}
+								<small>{sharing ? t("trustWarning") : t("privateHint")}</small>
+							</div>
+						</div>
+						<footer className={styles.footer}>
+							<small>
+								<InfoIcon />
+								{t("saveOnStart")}
+							</small>
+							<Action
+								tone="primary"
+								iconStart={<BoltIcon />}
+								type="submit"
+								pending={action.pending}
+								disabled={choices !== null || waiting || Boolean(missing)}
+							>
+								{t("start")}
+							</Action>
+						</footer>
+					</form>
+				)}
+				{live && (
+					<>
+						<div className={styles.toolbar}>
+							{inline && (
+								<a href={url} target="_blank" rel="noreferrer" className={styles.address}>
+									<ComputerIcon />
+									{url}
+									<OpenInNewIcon />
+								</a>
 							)}
-						</section>
-					)}
-					{live && mode !== "inline" && (
-						<div style={{ textAlign: "center" }}>
-							<button type="button" onClick={() => setUseLocal((v) => !v)}>
-								{useLocal ? t("autoMode") : t("localPreview")}
-							</button>
+							{network}
+							{interfaces}
+							{inline && (
+								<>
+									<Action tone="quiet" iconStart={<RefreshIcon />} onClick={() => reload((v) => v + 1)}>
+										{t("refresh")}
+									</Action>
+									{!overview && (
+										<Capture
+											key={`${revision}:${url}`}
+											frame={frame}
+											project={name}
+											profile={config.script ?? ""}
+										/>
+									)}
+								</>
+							)}
 						</div>
-					)}
-					{live && inline && (
-						<div ref={frame} style={{ position: "relative", display: "flex", flex: 1, minHeight: "50vh" }}>
-							<SiteFrame key={`${revision}:${url}`} url={url} name={name} />
-						</div>
-					)}
-				</div>
+						{inline && shared && (
+							<div className={styles.lan}>
+								<ShareLink key={lanUrl} url={lanUrl} />
+								<QRCodeSVG value={lanUrl} size={116} marginSize={4} level="M" title={t("phoneQr")} />
+							</div>
+						)}
+						{!inline && (
+							<section className={styles.remote}>
+								{mode === "external" ? (
+									<>
+										<QRCodeSVG value={lanUrl} size={222} marginSize={4} level="M" title={t("networkQr")} />
+										<a className={styles.open} href={lanUrl} target="_blank" rel="noopener noreferrer">
+											{t("openBrowser")}
+											<OpenInNewIcon />
+										</a>
+										<ShareLink key={lanUrl} url={lanUrl} />
+										<small>{t("sameNetwork")}</small>
+									</>
+								) : (
+									<p>{t("remoteHint")}</p>
+								)}
+							</section>
+						)}
+						{mode !== "inline" && (
+							<div className={styles.center}>
+								<Action onClick={() => setUseLocal((v) => !v)}>
+									{useLocal ? t("autoMode") : t("localPreview")}
+								</Action>
+							</div>
+						)}
+						{inline && (
+							<div className={styles.frame} ref={frame}>
+								<SiteFrame key={`${revision}:${url}`} url={url} name={name} />
+							</div>
+						)}
+					</>
+				)}
 			</div>
-		</>
+		</div>
 	);
 }
 
@@ -349,7 +414,9 @@ function SiteFrame({ url, name }: { url: string; name: string }) {
 		return (
 			<div role="alert">
 				<p>{t("blocked")}</p>
-				<Button onClick={() => window.location.reload()}>{t("reloadPi")}</Button>
+				<Action iconStart={<RefreshIcon />} onClick={() => window.location.reload()}>
+					{t("reloadPi")}
+				</Action>
 			</div>
 		);
 	return (
@@ -359,14 +426,7 @@ function SiteFrame({ url, name }: { url: string; name: string }) {
 			sandbox="allow-scripts allow-same-origin"
 			allow="autoplay; fullscreen"
 			referrerPolicy="no-referrer"
-			style={{
-				width: "100%",
-				flex: 1,
-				minHeight: "50vh",
-				border: 0,
-				borderRadius: 12,
-				background: "#101018",
-			}}
+			className={styles.site}
 		/>
 	);
 }
@@ -375,14 +435,15 @@ function ShareLink({ url }: { url: string }) {
 	const { t } = useMessages(messages);
 	const [notice, setNotice] = useState<"copied" | "copyFailed">();
 	return (
-		<div style={{ display: "flex", alignItems: "center", flexWrap: "wrap", gap: 16 }}>
-			<span>
-				{t("network")} ·{" "}
-				<a href={url} target="_blank" rel="noreferrer">
-					{url} ↗
-				</a>
-			</span>
-			<Button
+		<div className={styles.row}>
+			<span className={styles.muted}>{t("network")}</span>
+			<a className={styles.address} href={url} target="_blank" rel="noreferrer">
+				{url}
+				<OpenInNewIcon />
+			</a>
+			<Action
+				tone="quiet"
+				iconStart={<LinkIcon />}
 				onClick={async () => {
 					try {
 						await navigator.clipboard.writeText(url);
@@ -393,8 +454,8 @@ function ShareLink({ url }: { url: string }) {
 				}}
 			>
 				{t("copy")}
-			</Button>
-			<output>{notice && t(notice)}</output>
+			</Action>
+			{notice && <output>{t(notice)}</output>}
 		</div>
 	);
 }
