@@ -752,3 +752,19 @@
 		flex: 1 1 auto;
 	}
 }
+.panel[data-vite-island] {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+	flex: 1;
+	min-height: 0;
+}
+.panel[data-vite-island] .site {
+	min-height: 0;
+}
+.panel[data-vite-island] .toolbar {
+	justify-content: space-between;
+}
+.panel[data-vite-island] .address {
+	margin-right: 0;
+}

@@ -114,7 +114,11 @@ test("the same panel localizes settings, status and refusals without losing form
 		const lanUrl = "http://192.0.2.1:5173";
 		config.set({ folder: "/tmp/demo/Alto", port: 0, script: "dev", lan: true, binding: "en0@192.0.2.1" });
 		status.set({ phase: "running", url: "http://127.0.0.1:5173", lanUrl, detail: "" });
-		await screen.findByText(lanUrl);
+		const shareAddress = await screen.findByText(lanUrl);
+		assert.ok(shareAddress.closest('a[data-prism-external][target="_blank"]'));
+		const plain = screen.getByText("http://127.0.0.1:5173");
+		assert.ok(plain.closest('a[data-vite-project="browser"][data-prism-external][target="_blank"]'));
+		assert.equal(plain.title, "Open in browser");
 		const qr = "Open the network URL on a phone";
 		assert.ok(!screen.queryByTitle(qr));
 		const qrButton = screen.getByRole("button", { name: "QR code" });
@@ -199,6 +203,11 @@ test("dashboard localizes live, links to previews, and confirms only the origina
 		assert.equal(screen.getAllByRole("link", { name: "Open panel" }).length, 2);
 		await user.click(screen.getByRole("button", { name: "QR code" }));
 		assert.ok(screen.getByTitle("Scan to open the project on the same network"));
+		assert.ok(
+			screen
+				.getAllByText(server.lanUrl)
+				.every((link: HTMLElement) => link.closest('a[data-prism-external][target="_blank"]')),
+		);
 		page.behavior.setLanguage("fr");
 		await screen.findByText("Serveurs actifs · 2");
 		await user.click(screen.getByRole("button", { name: "Relancer" }));

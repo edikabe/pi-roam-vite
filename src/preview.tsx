@@ -3,7 +3,6 @@ import {
 	ArrowBackIcon,
 	BoltIcon,
 	CloseIcon,
-	ComputerIcon,
 	ErrorIcon,
 	ErrorLine,
 	FolderOpenIcon,
@@ -25,14 +24,17 @@ import { QRCodeSVG } from "qrcode.react";
 import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { ports, type Server } from "./contract.ts";
 import { ServerList } from "./dashboard.tsx";
+import { siteUrl } from "./island.ts";
 import { messages, statusText } from "./messages.ts";
 import styles from "./panel.module.css";
 import { usePanelAction } from "./panel-action.ts";
+import { ProjectLink } from "./project-link.tsx";
 import { Capture } from "./selection.tsx";
 import { liveLink, preferred, previewMode } from "./share.ts";
+import { SiteFrame } from "./site-frame.tsx";
 import { Action, Brand, Field, Toggle } from "./ui.tsx";
 
-export function Screen({ held }: ThingViewProps<typeof Server, ["status", "config", "isDemo"]>) {
+export function Screen({ held, workspace, thing }: ThingViewProps<typeof Server, ["status", "config", "isDemo"]>) {
 	const { t, locale } = useMessages(messages);
 	const { phase, url, lanUrl, detail } = held.data.status;
 	const { config, isDemo } = held.data;
@@ -334,13 +336,7 @@ export function Screen({ held }: ThingViewProps<typeof Server, ["status", "confi
 				{live && (
 					<>
 						<div className={styles.toolbar} inert={selecting}>
-							{inline && (
-								<a href={url} target="_blank" rel="noreferrer" className={styles.address}>
-									<ComputerIcon />
-									{url}
-									<OpenInNewIcon />
-								</a>
-							)}
+							{inline && <ProjectLink workspace={workspace} thing={thing} url={url} computer />}
 							{network}
 							{interfaces}
 							{inline && (
@@ -370,7 +366,13 @@ export function Screen({ held }: ThingViewProps<typeof Server, ["status", "confi
 								{mode === "external" ? (
 									<>
 										<QRCodeSVG value={lanUrl} size={222} marginSize={4} level="M" title={t("networkQr")} />
-										<a className={styles.open} href={lanUrl} target="_blank" rel="noopener noreferrer">
+										<a
+											data-prism-external=""
+											className={styles.open}
+											href={lanUrl}
+											target="_blank"
+											rel="noopener noreferrer"
+										>
 											{t("openBrowser")}
 											<OpenInNewIcon />
 										</a>
@@ -394,53 +396,10 @@ export function Screen({ held }: ThingViewProps<typeof Server, ["status", "confi
 			</div>
 			{live && inline && (
 				<div className={styles.frame} ref={frame} hidden={showServers}>
-					<SiteFrame
-						key={`${revision}:${url}`}
-						url={isDemo ? `${url}?lang=${locale?.startsWith("fr") ? "fr" : "en"}` : url}
-						name={name}
-					/>
+					<SiteFrame key={`${revision}:${url}`} url={siteUrl(url, isDemo, locale)} name={name} />
 				</div>
 			)}
 		</div>
-	);
-}
-
-// A hot-loaded plugin cannot update the CSP of a document already open in WebKit.
-function SiteFrame({ url, name }: { url: string; name: string }) {
-	const { t } = useMessages(messages);
-	const [phase, setPhase] = useState<"waiting" | "ready" | "blocked">("waiting");
-	useEffect(() => {
-		const onViolation = (event: SecurityPolicyViolationEvent) => {
-			if (
-				event.disposition === "report" ||
-				!["frame-src", "child-src", "default-src"].includes(event.effectiveDirective)
-			)
-				return;
-			if (event.blockedURI === url || event.blockedURI === `${url}/`) setPhase("blocked");
-		};
-		document.addEventListener("securitypolicyviolation", onViolation);
-		setPhase("ready");
-		return () => document.removeEventListener("securitypolicyviolation", onViolation);
-	}, [url]);
-	if (phase === "waiting") return <output>{t("loading")}</output>;
-	if (phase === "blocked")
-		return (
-			<div role="alert">
-				<p>{t("blocked")}</p>
-				<Action iconStart={<RefreshIcon />} onClick={() => window.location.reload()}>
-					{t("reloadPi")}
-				</Action>
-			</div>
-		);
-	return (
-		<iframe
-			title={t("frameTitle", name)}
-			src={url}
-			sandbox="allow-scripts allow-same-origin"
-			allow="autoplay; fullscreen"
-			referrerPolicy="no-referrer"
-			className={styles.site}
-		/>
 	);
 }
 
@@ -450,7 +409,7 @@ function ShareLink({ url, compact = false }: { url: string; compact?: boolean })
 	return (
 		<div className={compact ? styles.lan : styles.row}>
 			<span className={styles.muted}>{t("network")}</span>
-			<a className={styles.address} href={url} target="_blank" rel="noreferrer">
+			<a data-prism-external="" className={styles.address} href={url} target="_blank" rel="noreferrer">
 				{url}
 				<OpenInNewIcon />
 			</a>

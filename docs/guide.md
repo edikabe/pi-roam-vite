@@ -51,6 +51,12 @@ The plugin turns `--open` into the preview URL instead of opening a browser on t
 
 **What runs:** the panel reads scripts as Vite launch options, not as shell commands. It starts the project’s Vite CLI directly, without npm lifecycle hooks. It supports direct Vite commands, simple aliases such as `npm run dev -- --open /demo`, and local shortcuts such as `open http://localhost:5173/demo && vite`. The panel controls the host and port, even for `vite --host`. External destinations, arbitrary shell pipelines and unsupported wrappers appear as **unsupported**.
 
+## Open a project in Prism
+
+With a compatible [Prism](https://github.com/edikabe/pi-roam-prism) and Islands enabled, click the local URL in the preview or server list of a Coding session. A new Vite view opens without starting another server. Right-click the link to split right or below the source pane, or to open the project in your browser. The original panel keeps the controls and annotation tools. Stopping Vite disconnects all its previews.
+
+This works when Pi is open locally in a window at least 1,024 px wide with a mouse or trackpad as the primary pointer. Without Prism, in Focus or on a touch-first device, the link keeps its browser behavior. Network links, QR codes and **Open in browser** never use islands.
+
 ## Preview on a phone or tablet
 
 > Vite runs project code on the machine hosting Pi. LAN sharing can expose source files without authentication. Read the [security notes](SECURITY.md) before sharing a server.

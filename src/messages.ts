@@ -126,6 +126,8 @@ const en = {
 	saveOnStart: "Settings are saved when you start Vite.",
 	networkQr: "Scan to open the project on the same network",
 	openBrowser: "Open in browser",
+	islandHint: "Open in a new Prism island. Right-click for splits or the browser.",
+	islandTitle: "Vite preview",
 	sameNetwork: "This link works on the same network as the Vite server.",
 	remoteHint:
 		"To open the project on this device, enable “Share on the network” and connect to the same network as the Vite server.",
@@ -254,6 +256,8 @@ const fr = {
 	saveOnStart: "Les réglages sont enregistrés au démarrage de Vite.",
 	networkQr: "Scanner pour ouvrir le projet sur le même réseau",
 	openBrowser: "Ouvrir dans le navigateur",
+	islandHint: "Ouvrir dans un nouvel îlot Prism. Clic droit pour un split ou le navigateur.",
+	islandTitle: "Aperçu Vite",
 	sameNetwork: "Ce lien fonctionne sur le même réseau que le serveur Vite.",
 	remoteHint:
 		"Pour ouvrir le projet depuis cet appareil, active « Ouvrir sur le réseau » et connecte-toi au même réseau que le serveur Vite.",

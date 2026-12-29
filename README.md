@@ -27,6 +27,8 @@ Reload Pi Roam and ask Pi: “Open a Vite panel beside the chat.”
 - **No project?** Click [**Try Alto**](docs/guide.md#try-alto) and then **Select area**. Drag a box around the sun and point to it with an arrow. No folder or `npm install` needed.
 - **Your own project?** Choose a trusted local folder with dependencies installed, pick a profile (`dev`, `dev:debug`, etc.) and click **Start Vite**. The preview updates as you edit.
 
+**Using Prism?** Click the local project address for a new [live preview in an island](docs/guide.md#open-a-project-in-prism). Right-click to split or open in the browser. Prism is optional.
+
 ## Vite Dashboard
 
 Open **Servers** to switch projects, restart a server or stop it.
@@ -38,4 +40,4 @@ Open **Servers** to switch projects, restart a server or stop it.
 
 ## Learn more
 
-[Settings and profiles](docs/guide.md#configure-a-project) · [Troubleshooting](docs/guide.md#troubleshooting) · [Agent tools](docs/tools.md) · [Contributing](docs/CONTRIBUTING.md) · [Releases](CHANGELOG.md)
+[Settings and profiles](docs/guide.md#configure-a-project) · [Troubleshooting](docs/guide.md#troubleshooting) · [Agent tools](docs/tools.md) · [Contributing](docs/CONTRIBUTING.md) · [Releases](CHANGELOG.md) · [Roadmap](https://github.com/edikabe/pi-roam-vite/blob/main/ROADMAP.md)

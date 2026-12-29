@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- **English:** With Prism Islands active on desktop, open a local project link in a new live preview. Right-click for splits or the browser. Network links and standalone use keep their normal behavior.
+- **Français :** Avec les îlots Prism actifs sur ordinateur, ouvre le lien local d’un projet dans un nouvel aperçu. Clic droit pour un split ou le navigateur. Les liens réseau et l’utilisation sans Prism restent inchangés.
+
 ## [1.1.0] — 2026-12-26
 
 ### English

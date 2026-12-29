@@ -18,6 +18,7 @@ import type { Dashboard, InstanceRow } from "./contract.ts";
 import { messages } from "./messages.ts";
 import styles from "./panel.module.css";
 import { usePanelAction } from "./panel-action.ts";
+import { ProjectLink } from "./project-link.tsx";
 import { previewMode } from "./share.ts";
 import { Action, Brand } from "./ui.tsx";
 
@@ -178,16 +179,17 @@ function ServerCard({ row, busy, run }: { row: InstanceRow; busy: boolean; run: 
 				</span>
 				<span>{t("since", duration)}</span>
 			</div>
-			{url && (
-				<a className={styles.address} href={url} target="_blank" rel="noopener noreferrer">
-					{url}
-					<OpenInNewIcon />
-				</a>
-			)}
+			{url && <ProjectLink workspace={row.workspace} thing={row.thing} url={url} />}
 			{qr && row.lanUrl && (
 				<div className={styles.lan}>
 					<QRCodeSVG value={row.lanUrl} size={160} marginSize={4} title={t("networkQr")} />
-					<a className={styles.address} href={row.lanUrl} target="_blank" rel="noopener noreferrer">
+					<a
+						data-prism-external=""
+						className={styles.address}
+						href={row.lanUrl}
+						target="_blank"
+						rel="noopener noreferrer"
+					>
 						{row.lanUrl}
 						<OpenInNewIcon />
 					</a>

@@ -51,6 +51,12 @@ Le plugin utilise `--open` pour définir l’URL de l’aperçu au lieu d’ouvr
 
 **Ce qui s’exécute :** le panneau interprète les scripts comme des options de lancement de Vite et non comme des commandes shell. Il appelle directement la CLI Vite du projet, sans déclencher les scripts du cycle de vie npm. Il reconnaît les commandes Vite directes, les alias simples comme `npm run dev -- --open /demo` et les raccourcis locaux comme `open http://localhost:5173/demo && vite`. Le panneau contrôle l’hôte et le port, même avec `vite --host`. Les destinations externes, les enchaînements arbitraires de commandes shell et les commandes intermédiaires non prises en charge portent la mention **non compatible**.
 
+## Ouvrir un projet dans Prism
+
+Avec une version compatible de [Prism](https://github.com/edikabe/pi-roam-prism) et les îlots activés, clique sur l’adresse locale de l’aperçu ou de la liste des serveurs dans une discussion Coding. Une nouvelle vue Vite s’ouvre sans démarrer de serveur supplémentaire. Un clic droit permet de diviser le panneau source à droite ou en dessous, ou d’ouvrir le projet dans le navigateur. Le panneau d’origine conserve les commandes et les outils d’annotation. Arrêter Vite déconnecte tous ses aperçus.
+
+Ouvre Pi en local dans une fenêtre d’au moins 1 024 px de large, avec une souris ou un trackpad comme pointeur principal. Sans Prism, en mode Focus ou sur un appareil principalement tactile, le lien garde son comportement habituel. Les liens réseau, les QR codes et **Ouvrir dans le navigateur** ne passent jamais par les îlots.
+
 ## Aperçu sur téléphone ou tablette
 
 > Vite exécute le code du projet sur la machine qui héberge Pi. Le partage sur le réseau local peut exposer les sources sans authentification. Lis les [consignes de sécurité](SECURITY.fr.md) avant de partager un serveur.

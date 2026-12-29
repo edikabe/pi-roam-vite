@@ -27,6 +27,8 @@ Recharge Pi Roam et demande à Pi : « Ouvre un panneau Vite à côté du chat. 
 - **Pas de projet ?** Clique sur [**Essayer Alto**](guide.fr.md#essayer-alto), puis sur **Sélectionner une zone**. Encadre le soleil et pointe-le avec une flèche. Aucun dossier à choisir ni `npm install` à lancer.
 - **Ton propre projet ?** Choisis un dossier local de confiance dont les dépendances sont installées, sélectionne un profil (`dev`, `dev:debug`…) et clique sur **Démarrer Vite**. L’aperçu se met à jour quand tu modifies le code.
 
+**Tu utilises Prism ?** Clique sur l’adresse locale du projet pour ouvrir un [aperçu dans un nouvel îlot](guide.fr.md#ouvrir-un-projet-dans-prism). Clic droit pour un split ou le navigateur. Prism reste facultatif.
+
 ## Tableau de bord Vite
 
 Ouvre **Serveurs** pour passer d’un projet à l’autre, relancer un serveur ou l’arrêter.
@@ -38,4 +40,4 @@ Ouvre **Serveurs** pour passer d’un projet à l’autre, relancer un serveur o
 
 ## Pour aller plus loin
 
-[Réglages et profils](guide.fr.md#configurer-un-projet) · [Dépannage](guide.fr.md#dépannage) · [Outils pour les agents](tools.fr.md) · [Contribuer](CONTRIBUTING.fr.md) · [Versions](../CHANGELOG.md)
+[Réglages et profils](guide.fr.md#configurer-un-projet) · [Dépannage](guide.fr.md#dépannage) · [Outils pour les agents](tools.fr.md) · [Contribuer](CONTRIBUTING.fr.md) · [Versions](../CHANGELOG.md) · [Feuille de route](https://github.com/edikabe/pi-roam-vite/blob/main/ROADMAP.md)
