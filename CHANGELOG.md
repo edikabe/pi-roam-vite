@@ -1,9 +1,13 @@
 # Changelog
 
-## Unreleased
+## [1.2.0] — 2026-12-29
 
 - **English:** With Prism Islands active on desktop, open a local project link in a new live preview. Right-click for splits or the browser. Network links and standalone use keep their normal behavior.
 - **Français :** Avec les îlots Prism actifs sur ordinateur, ouvre le lien local d’un projet dans un nouvel aperçu. Clic droit pour un split ou le navigateur. Les liens réseau et l’utilisation sans Prism restent inchangés.
+
+**Upgrade:** Stop active servers before updating and restart them afterwards. No settings migration is needed. [Prism 0.3.0 or later](docs/guide.md#open-a-project-in-prism) is optional.
+
+**Mise à jour :** arrête les serveurs actifs avant la mise à jour et relance-les ensuite. Aucune migration des réglages n’est nécessaire. [Prism 0.3.0 ou ultérieur](docs/guide.fr.md#ouvrir-un-projet-dans-prism) reste facultatif.
 
 ## [1.1.0] — 2026-12-26
 

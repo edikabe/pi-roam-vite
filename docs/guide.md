@@ -53,7 +53,7 @@ The plugin turns `--open` into the preview URL instead of opening a browser on t
 
 ## Open a project in Prism
 
-With a compatible [Prism](https://github.com/edikabe/pi-roam-prism) and Islands enabled, click the local URL in the preview or server list of a Coding session. A new Vite view opens without starting another server. Right-click the link to split right or below the source pane, or to open the project in your browser. The original panel keeps the controls and annotation tools. Stopping Vite disconnects all its previews.
+With [Prism](https://github.com/edikabe/pi-roam-prism) 0.3.0 or later and Islands enabled, click the local URL in the preview or server list of a Coding session. A new Vite view opens without starting another server. Right-click the link to split right or below the source pane, or to open the project in your browser. The original panel keeps the controls and annotation tools. Stopping Vite disconnects all its previews.
 
 This works when Pi is open locally in a window at least 1,024 px wide with a mouse or trackpad as the primary pointer. Without Prism, in Focus or on a touch-first device, the link keeps its browser behavior. Network links, QR codes and **Open in browser** never use islands.
 
@@ -111,6 +111,8 @@ Each card shows the folder, launch profile, actual port, uptime and sharing stat
 | Agent cannot control the server | Check the agent’s session role and **Work** permission on **This device**. |
 
 ## Upgrades
+
+**Upgrading to 1.2.0:** Stop active Vite servers before updating and restart them afterwards. Existing projects and settings need no migration. For optional island placement, update Prism to at least 0.3.0, reload Pi and enable Islands.
 
 **Upgrading to 1.1.0:** Stop active Vite servers, update the plugin in Pi Roam, then restart your servers. Existing panels keep their settings. The plugin now includes Vite for Alto. You do not need to install or update anything in your own projects. Use **Add to draft** instead of **Send** to review your screenshot before sending it.
 

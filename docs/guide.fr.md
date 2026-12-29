@@ -53,7 +53,7 @@ Le plugin utilise `--open` pour définir l’URL de l’aperçu au lieu d’ouvr
 
 ## Ouvrir un projet dans Prism
 
-Avec une version compatible de [Prism](https://github.com/edikabe/pi-roam-prism) et les îlots activés, clique sur l’adresse locale de l’aperçu ou de la liste des serveurs dans une discussion Coding. Une nouvelle vue Vite s’ouvre sans démarrer de serveur supplémentaire. Un clic droit permet de diviser le panneau source à droite ou en dessous, ou d’ouvrir le projet dans le navigateur. Le panneau d’origine conserve les commandes et les outils d’annotation. Arrêter Vite déconnecte tous ses aperçus.
+Avec [Prism](https://github.com/edikabe/pi-roam-prism) 0.3.0 ou une version ultérieure et les îlots activés, clique sur l’adresse locale de l’aperçu ou de la liste des serveurs dans une discussion Coding. Une nouvelle vue Vite s’ouvre sans démarrer de serveur supplémentaire. Un clic droit permet de diviser le panneau source à droite ou en dessous, ou d’ouvrir le projet dans le navigateur. Le panneau d’origine conserve les commandes et les outils d’annotation. Arrêter Vite déconnecte tous ses aperçus.
 
 Ouvre Pi en local dans une fenêtre d’au moins 1 024 px de large, avec une souris ou un trackpad comme pointeur principal. Sans Prism, en mode Focus ou sur un appareil principalement tactile, le lien garde son comportement habituel. Les liens réseau, les QR codes et **Ouvrir dans le navigateur** ne passent jamais par les îlots.
 
@@ -111,6 +111,8 @@ Chaque fiche indique le dossier, le profil, le port réel, la durée de fonction
 | L’agent ne peut pas piloter le serveur | Vérifie le rôle de l’agent dans la session et son autorisation de travail (**Work**) sur **Cet appareil**. |
 
 ## Mises à jour
+
+**Passage à la version 1.2.0 :** arrête les serveurs Vite actifs avant la mise à jour et relance-les ensuite. Aucune migration des projets ou des réglages n’est nécessaire. Pour utiliser les îlots, mets Prism à jour vers la version 0.3.0 ou ultérieure, recharge Pi et active les îlots.
 
 **Passage à la version 1.1.0 :** arrête les serveurs Vite actifs, mets le plugin à jour dans Pi Roam, puis relance les serveurs. Les panneaux conservent leurs réglages. Le plugin fournit désormais Vite pour Alto. Tu n’as rien à installer ni à mettre à jour dans tes propres projets. **Ajouter au brouillon** remplace **Envoyer** pour te laisser vérifier la capture avant l’envoi.
 

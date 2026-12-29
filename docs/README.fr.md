@@ -27,7 +27,7 @@ Recharge Pi Roam et demande à Pi : « Ouvre un panneau Vite à côté du chat. 
 - **Pas de projet ?** Clique sur [**Essayer Alto**](guide.fr.md#essayer-alto), puis sur **Sélectionner une zone**. Encadre le soleil et pointe-le avec une flèche. Aucun dossier à choisir ni `npm install` à lancer.
 - **Ton propre projet ?** Choisis un dossier local de confiance dont les dépendances sont installées, sélectionne un profil (`dev`, `dev:debug`…) et clique sur **Démarrer Vite**. L’aperçu se met à jour quand tu modifies le code.
 
-**Tu utilises Prism ?** Clique sur l’adresse locale du projet pour ouvrir un [aperçu dans un nouvel îlot](guide.fr.md#ouvrir-un-projet-dans-prism). Clic droit pour un split ou le navigateur. Prism reste facultatif.
+**Tu utilises Prism 0.3.0 ou une version ultérieure ?** Clique sur l’adresse locale du projet pour ouvrir un [aperçu dans un nouvel îlot](guide.fr.md#ouvrir-un-projet-dans-prism). Clic droit pour un split ou le navigateur. Prism reste facultatif.
 
 ## Tableau de bord Vite
 
