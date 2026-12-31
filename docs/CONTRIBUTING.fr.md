@@ -32,11 +32,13 @@ Créez deux Things dans deux projets de test, vérifiez l’aperçu et le rechar
 
 - `src/plugin.ts`, `plugin.json`, `src/contract.ts` : identité du plugin, schémas, méthodes et rôles.
 - `src/server.ts` : accès à la machine, stockage par Thing et origines autorisées pour les cadres.
+- `src/discovery.ts`, `src/discovery-server.ts`, `src/detect-project.ts` et `src/panel-suggestion.tsx` : droits de la session, détection locale et éclair près d’Envoyer. Vérifier l’espacement, la navigation au clavier, le survol, le tactile et la préservation du brouillon.
 - `src/scripts.ts` : détection et lecture des profils de lancement Vite sans shell.
 - `src/network.ts`, `src/relay.ts`, `src/share.ts` : interfaces réseau, relais et choix de l’aperçu côté client.
 - `src/vision.ts`, `src/suggestions.ts` et `src/suggestion-ui.tsx` : tester avec un modèle simulé les permissions, l’absence de repli, les réponses périmées et la préservation du brouillon.
 - `src/preview-bridge.ts`, `src/capture.ts`, `src/annotations.ts`, `src/selection.tsx` et `src/delivery.tsx` : tester la sélection, les annotations, l’annulation, l’ajout au brouillon sans envoi et l’envoi unique sur clic d’une suggestion. Ne jamais envoyer de message de test dans une vraie conversation.
 - `src/dashboard.tsx` et `test/dashboard.test.ts` : instances actives, permissions par panneau et rejet des actions périmées.
+- `src/sidebar/` et `test/sidebar*.test.*` : sélection des panneaux, état en direct sur les liens des discussions visibles, droits et préférence d’affichage. Vérifiez les discussions épinglées et le volet mobile lors d’une mise à jour de Pi Roam.
 - `example/`, `src/demo.ts` : vérifiez la démo Alto, l’isolation des copies temporaires, leur suppression à l’arrêt et la conservation des réglages.
 - `src/runner.ts` : résolution du CLI, réservation de port et cycle de vie du processus.
 - `src/ui.tsx`, `src/panel.module.css` : composants et styles partagés.

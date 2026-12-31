@@ -1,0 +1,31 @@
+/* Coding sizes links to their titles. Fill only the name column, leaving the time and menu alone. */
+a[data-coding-row]:has(> .bolt) {
+	justify-self: stretch;
+}
+.bolt {
+	display: inline-flex;
+	align-items: center;
+	flex: none;
+	margin-inline-start: auto;
+	color: var(--semantic-color-text-warning);
+}
+.bolt[data-vite-status] svg {
+	width: 0.875rem;
+	height: 0.875rem;
+	fill: none;
+	stroke: currentColor;
+	stroke-width: 1.35;
+	stroke-linejoin: round;
+}
+.bolt[data-vite-status="idle"] {
+	color: var(--semantic-color-text-secondary);
+}
+.bolt[data-vite-status="running"] {
+	color: var(--semantic-color-text-positive);
+}
+.bolt[data-vite-status="running"] svg {
+	fill: currentColor;
+}
+.bolt[data-vite-status="error"] {
+	color: var(--semantic-color-text-negative);
+}

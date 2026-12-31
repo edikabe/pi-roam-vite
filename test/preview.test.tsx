@@ -61,7 +61,7 @@ test("the same panel localizes settings, status and refusals without losing form
 					},
 				})),
 			],
-			builtIns: ["things", "transcript", "mentions", "preferences"],
+			builtIns: ["things", "transcript", "mentions", "preferences", "coding"],
 			facets: [{ name: "edikabe.vite", facet: viteWeb }],
 			address: `/w/${pi}/t/${thing}?view=${Preview}`,
 		},
@@ -188,7 +188,7 @@ test("dashboard localizes live, links to previews, and confirms only the origina
 					},
 				})),
 			],
-			builtIns: ["things", "transcript", "mentions", "preferences"],
+			builtIns: ["things", "transcript", "mentions", "preferences", "coding"],
 			facets: [{ name: "edikabe.vite", facet: viteWeb }],
 			address: `/w/${pi}/t/${thing}?view=${Overview}`,
 		},
@@ -245,7 +245,7 @@ test("in-place selection is localized and cancellation leaves the composer untou
 	const page = await pageStandIns(
 		{
 			tree: { workspace: pi, kind: ids.kind("pi.things.pi"), name: "Root" },
-			builtIns: ["things", "transcript", "mentions", "preferences"],
+			builtIns: ["things", "transcript", "mentions", "preferences", "coding"],
 			facets: [{ name: "edikabe.vite", facet: viteWeb }],
 			address: `/w/${pi}`,
 		},

@@ -22,7 +22,7 @@ Dans **Plugins → Ajouter un plugin**, colle cette adresse :
 git:github.com/edikabe/pi-roam-vite
 ```
 
-Recharge Pi Roam et demande à Pi : « Ouvre un panneau Vite à côté du chat. »
+Recharge Pi Roam. Dans un projet Vite local, clique sur l’éclair ([**Ajouter le panneau Vite**](guide.fr.md#détection-automatique)) près d’**Envoyer**. Le panneau s’ouvre sur le dossier de la session, serveur arrêté. Clique sur le même éclair pour rouvrir le panneau. Tu peux aussi demander à Pi : « Ouvre un panneau Vite à côté du chat. »
 
 - **Pas de projet ?** Clique sur [**Essayer Alto**](guide.fr.md#essayer-alto), puis sur **Sélectionner une zone**. Encadre le soleil et pointe-le avec une flèche. Aucun dossier à choisir ni `npm install` à lancer.
 - **Ton propre projet ?** Choisis un dossier local de confiance dont les dépendances sont installées, sélectionne un profil (`dev`, `dev:debug`…) et clique sur **Démarrer Vite**. L’aperçu se met à jour quand tu modifies le code.
@@ -30,6 +30,8 @@ Recharge Pi Roam et demande à Pi : « Ouvre un panneau Vite à côté du chat. 
 **Tu utilises Prism 0.3.0 ou une version ultérieure ?** Clique sur l’adresse locale du projet pour ouvrir un [aperçu dans un nouvel îlot](guide.fr.md#ouvrir-un-projet-dans-prism). Clic droit pour un split ou le navigateur. Prism reste facultatif.
 
 ## Tableau de bord Vite
+
+Un [éclair](guide.fr.md#état-dans-la-barre-latérale) repère les discussions qui ont un panneau Vite. Il est vide à l’arrêt et vert plein quand Vite tourne. Survole-le pour voir le port ou masque-le dans **Vos préférences → Vite**.
 
 Ouvre **Serveurs** pour passer d’un projet à l’autre, relancer un serveur ou l’arrêter.
 

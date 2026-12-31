@@ -22,7 +22,7 @@ In **Plugins → Add plugin**, paste this address:
 git:github.com/edikabe/pi-roam-vite
 ```
 
-Reload Pi Roam and ask Pi: “Open a Vite panel beside the chat.”
+Reload Pi Roam. In a local Vite project, click the lightning bolt ([**Add Vite panel**](docs/guide.md#automatic-detection)) near **Send**. The panel opens with the session folder selected and Vite stopped. Click the same bolt to reopen the panel. You can also ask Pi: “Open a Vite panel beside the chat.”
 
 - **No project?** Click [**Try Alto**](docs/guide.md#try-alto) and then **Select area**. Drag a box around the sun and point to it with an arrow. No folder or `npm install` needed.
 - **Your own project?** Choose a trusted local folder with dependencies installed, pick a profile (`dev`, `dev:debug`, etc.) and click **Start Vite**. The preview updates as you edit.
@@ -30,6 +30,8 @@ Reload Pi Roam and ask Pi: “Open a Vite panel beside the chat.”
 **Using Prism 0.3.0 or later?** Click the local project address for a new [live preview in an island](docs/guide.md#open-a-project-in-prism). Right-click to split or open in the browser. Prism is optional.
 
 ## Vite Dashboard
+
+A [lightning bolt](docs/guide.md#sidebar-status) marks sessions with a Vite panel. It’s outlined when stopped and solid green when running. Hover for the port or hide it in **Your preferences → Vite**.
 
 Open **Servers** to switch projects, restart a server or stop it.
 

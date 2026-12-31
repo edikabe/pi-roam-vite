@@ -1,5 +1,21 @@
 # Changelog
 
+## [1.3.0] — 2026-12-31
+
+### English
+
+- **Chat shortcut.** In a local Vite project, click the lightning bolt near **Send** to add a panel. The same button reopens it without creating a duplicate or starting the server. [How detection works](docs/guide.md#automatic-detection).
+- **Sidebar status.** A bolt at the right of the session title marks a Vite panel, even when its tab is closed. It’s outlined when stopped and solid green when running. Hover for the port or hide the indicator in **Your preferences → Vite**. [Status details](docs/guide.md#sidebar-status).
+
+**Upgrade:** Stop active Vite servers before updating and restart them afterwards. Existing panels keep their settings. No migration is needed.
+
+### Français
+
+- **Raccourci du chat.** Dans un projet Vite local, clique sur l’éclair près d’**Envoyer** pour ajouter un panneau. Le même bouton le rouvre sans créer de doublon ni démarrer le serveur. [Fonctionnement de la détection](docs/guide.fr.md#détection-automatique).
+- **État dans la barre latérale.** Un éclair à droite du titre de la discussion signale un panneau Vite, même si son onglet est fermé. Il est vide à l’arrêt et vert plein quand Vite tourne. Survole-le pour voir le port ou masque-le dans **Vos préférences → Vite**. [Détail des états](docs/guide.fr.md#état-dans-la-barre-latérale).
+
+**Mise à jour :** arrête les serveurs Vite actifs avant la mise à jour et relance-les ensuite. Les panneaux conservent leurs réglages. Aucune migration n’est nécessaire.
+
 ## [1.2.0] — 2026-12-29
 
 - **English:** With Prism Islands active on desktop, open a local project link in a new live preview. Right-click for splits or the browser. Network links and standalone use keep their normal behavior.

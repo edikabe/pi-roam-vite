@@ -2,7 +2,7 @@
 
 # Guide Vite Dev Server
 
-[Alto](#essayer-alto) · [Réglages](#configurer-un-projet) · [Profils](#profils-de-lancement) · [Téléphone](#aperçu-sur-téléphone-ou-tablette) · [Suggestions IA](#suggestions-ia) · [Dépannage](#dépannage) · [Mises à jour](#mises-à-jour)
+[Alto](#essayer-alto) · [Détection](#détection-automatique) · [Réglages](#configurer-un-projet) · [Profils](#profils-de-lancement) · [Téléphone](#aperçu-sur-téléphone-ou-tablette) · [Suggestions IA](#suggestions-ia) · [Barre latérale](#état-dans-la-barre-latérale) · [Dépannage](#dépannage) · [Mises à jour](#mises-à-jour)
 
 ## Essayer Alto
 
@@ -15,6 +15,14 @@ Le plugin lance sa propre version de Vite sur une copie temporaire d’Alto. Le 
 Pour **garder tes modifications**, copie le dossier `example/` du dépôt dans ton espace de travail. Installe ses dépendances avec `npm install` dans cette copie, puis ouvre-la comme un [projet Vite](#configurer-un-projet). Choisis `dev` pour le jour ou `dev:night` pour la nuit.
 
 ![Panneau Vite avec l’aperçu du projet de démonstration Alto, la sélection de zone et les suggestions IA](screenshots/preview-fr.png)
+
+## Détection automatique
+
+Dans la conversation principale d’une session Coding, repère le petit **éclair** près d’**Envoyer**. Pour ajouter un panneau, tu dois pouvoir en créer et utiliser cet appareil. Sur téléphone, si la barre est pleine, regarde dans **Plus**. Clique sur l’éclair (**Ajouter le panneau Vite**) pour ouvrir le panneau sur le dossier de la session, serveur arrêté, port automatique et partage désactivé.
+
+Survole l’éclair ou sélectionne-le avec **Tab** pour voir son libellé. Après l’ajout, le même bouton indique **Ouvrir le panneau Vite**. Clique dessus pour rouvrir le premier panneau accessible de la discussion, sans doublon ni redémarrage. Tu peux aussi passer par **+**.
+
+Le plugin vérifie le dossier local de la session à l’ouverture, après un changement de dossier ou une réponse de l’agent. Il recherche un fichier `vite.config.{js,ts,mjs,mts,cjs,cts}`, une dépendance directe à Vite ou un script commençant par une commande Vite dans `package.json` (1 Mio maximum). Il n’exécute aucun script, ne charge pas la configuration et n’envoie pas le manifeste au navigateur ni à un modèle. Il n’explore ni les parents ni les sous-dossiers. Dans un monorepo, choisis le dossier de l’application comme emplacement de la session ou ouvre un panneau manuellement.
 
 ## Configurer un projet
 
@@ -85,6 +93,14 @@ L’indicateur passe de **Préparation de la sélection…** à **Analyse IA en 
 
 La pointe de la flèche ou le centre du dernier motif indique la cible. Les suggestions peuvent proposer d’ajouter, modifier ou supprimer un objet précis, d’améliorer une interface ou d’examiner un bug possible. Le plugin ne change jamais de modèle. Après un changement de modèle, retrace la zone pour utiliser le nouveau.
 
+## État dans la barre latérale
+
+Dès qu’une discussion a un panneau Vite, un **éclair vide** apparaît à droite du titre, juste avant l’heure ou le menu. Il devient **vert plein** quand le serveur tourne, **orange** pendant le démarrage ou l’arrêt et **rouge** en cas d’erreur. Après un arrêt normal, il redevient vide. Survole-le pour voir l’état et, si Vite tourne, le port. S’il y a plusieurs panneaux, un seul éclair indique en priorité les serveurs actifs. Il redevient vide une fois tous les serveurs arrêtés.
+
+L’indicateur suit les panneaux que tu peux lire, même si leur onglet est fermé. Il ne suit pas les serveurs lancés dans un terminal. Sous Pi Roam 1.10, seuls les propriétaires peuvent lister les panneaux de plusieurs discussions. La version 1.12 vérifie les droits de chaque lecteur.
+
+Pour masquer les éclairs, ouvre **ton nom → Vos préférences → Vite** et désactive **Afficher l’état du serveur dans la barre latérale**. Ce choix ne concerne que toi. Tes serveurs continuent de fonctionner.
+
 ## Tableau de bord Vite
 
 Clique sur **Serveurs** dans un panneau Vite ou demande « Crée un tableau de bord Vite et ouvre-le à côté du chat ». Lorsqu’il est visible, il s’actualise toutes les trois secondes. Il liste les serveurs démarrés par le plugin dans les sessions où tu peux lire le panneau d’origine, pas les processus lancés manuellement dans un terminal.
@@ -111,6 +127,8 @@ Chaque fiche indique le dossier, le profil, le port réel, la durée de fonction
 | L’agent ne peut pas piloter le serveur | Vérifie le rôle de l’agent dans la session et son autorisation de travail (**Work**) sur **Cet appareil**. |
 
 ## Mises à jour
+
+**Passage à la version 1.3.0 :** arrête les serveurs Vite actifs avant la mise à jour et relance-les ensuite. Les panneaux conservent leurs réglages. L’[indicateur de la barre latérale](#état-dans-la-barre-latérale) est activé par défaut. Le masquer laisse le [raccourci du chat](#détection-automatique) disponible.
 
 **Passage à la version 1.2.0 :** arrête les serveurs Vite actifs avant la mise à jour et relance-les ensuite. Aucune migration des projets ou des réglages n’est nécessaire. Pour utiliser les îlots, mets Prism à jour vers la version 0.3.0 ou ultérieure, recharge Pi et active les îlots.
 

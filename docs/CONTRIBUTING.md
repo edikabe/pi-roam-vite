@@ -32,11 +32,13 @@ Create panels for two test projects. Check both previews and hot updates. Stop o
 
 - `src/plugin.ts`, `plugin.json`, `src/contract.ts`: plugin identity, schemas, methods and roles.
 - `src/server.ts`: machine permissions, per-panel storage and allowed frame origins.
+- `src/discovery.ts`, `src/discovery-server.ts`, `src/detect-project.ts` and `src/panel-suggestion.tsx`: session access, local detection and the single lightning bolt near Send. Check spacing, keyboard navigation, hover, touch and draft preservation.
 - `src/scripts.ts`: discover and interpret Vite launch profiles without a shell.
 - `src/network.ts`, `src/relay.ts`, `src/share.ts`: LAN interfaces, forwarding and client preview selection.
 - `src/vision.ts`, `src/suggestions.ts` and `src/suggestion-ui.tsx`: test with a faux model, including permission checks, no fallback, stale results and preserving drafts.
 - `src/preview-bridge.ts`, `src/capture.ts`, `src/annotations.ts`, `src/selection.tsx` and `src/delivery.tsx`: test selection, marks, cancellation, attaching without sending and submitting once on suggestion click. Never send live test messages to a person’s session.
 - `src/dashboard.tsx` and `test/dashboard.test.ts`: active servers, per-panel permissions and stale action checks.
+- `src/sidebar/` and `test/sidebar*.test.*`: panel selection, live status on visible session links, permissions and personal visibility. Check pinned rows and the mobile drawer when updating Pi Roam.
 - `example/`, `src/demo.ts`: verify Alto, per-panel isolation, cleanup on stop and preservation of settings.
 - `src/runner.ts`: CLI discovery, port reservations and process lifecycle.
 - `src/ui.tsx`, `src/panel.module.css`: shared components and styles.

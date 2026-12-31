@@ -14,8 +14,9 @@ import {
 	withTicks,
 } from "@earendil-works/pi-roam/v1";
 import { ThisDevice } from "@earendil-works/pi-roam/v1/environments";
-import { Http, OneThing, Things, thingServer } from "@earendil-works/pi-roam/v1/server";
+import { Http, OneThing, serveSelections, Things, thingServer } from "@earendil-works/pi-roam/v1/server";
 import { machineAnswer, machineAvailable } from "@earendil-works/pi-roam/v1/server/environments";
+import { Preferences } from "@earendil-works/pi-roam/v1/server/preferences";
 import {
 	Config,
 	Dashboard,
@@ -26,12 +27,14 @@ import {
 	Server,
 	type Settings,
 } from "./contract.ts";
+import { serveDiscovery } from "./discovery-server.ts";
 import { denied, invalidRequest } from "./messages.ts";
 import { bindAddress, interfaces, migrateProject } from "./network.ts";
 import { vite } from "./plugin.ts";
 import { Runner } from "./runner.ts";
 
 import { profiles } from "./scripts.ts";
+import { panels, showStatus } from "./sidebar/model.ts";
 
 const Project = vite.thingValue(Server, "project", { version: 3, schema: Config, empty, migrate: migrateProject });
 function validate(c: Settings) {
@@ -64,7 +67,10 @@ async function checkDevice(caller: Caller, workspace: WorkspaceId, ctx: Ctx<PiRo
 }
 export default server(checkDevice, () => pluginFile("package.json"));
 export function server(check: typeof checkDevice, manifest?: () => string) {
-	return defineFacet((host) => {
+	return defineFacet((host, self) => {
+		serveDiscovery(host);
+		serveSelections(host, [panels]);
+		self.contribute(Preferences, [showStatus]);
 		const runners = new Map<ThingId, Runner>();
 		// The registry supplies candidates, never authority. Resolve each panel at its current place for this caller.
 		function dashboard(caller: Caller) {

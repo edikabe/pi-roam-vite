@@ -6,6 +6,7 @@ English · [Français](SECURITY.fr.md)
 
 Use this plugin for **local development with trusted projects**, not public hosting or isolation of untrusted code. Pi Roam plugins run server code on the machine hosting Pi. Review the source before installation and pin a known revision when appropriate.
 
+- **Detection.** Only a person with Send in the session and Use on This device can query the local folder check. The server verifies the session location and returns only a yes/no answer. It checks filenames and reads a regular `package.json` of up to 1 MiB, never loading config or running code. A match does **not** mean the project is trusted.
 - **Execution.** Vite, its configuration, plugins and dependencies run with the privileges of the account running Pi. The plugin passes separate arguments without a shell and limits inherited environment variables. This is not a sandbox. Project code can read files accessible to that account, including `.env` files. In a monorepo, also review parent dependencies.
 - **Access.** Panel access requires the Editor role by default. Creation and control additionally require local device access: Use for a person or Work for an agent. Authorized readers can see the folder, network setting and URL. Verify these settings before starting a server, especially in shared sessions.
 - **Dashboard.** A dashboard does not grant access to other projects. Each refresh checks the caller’s read access at the original panel’s current location. Restart and stop require control and device access, checked again for each instance.

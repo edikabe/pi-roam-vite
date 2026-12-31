@@ -41,7 +41,7 @@ async function setup() {
 	const page = await pageStandIns(
 		{
 			tree: { workspace: pi, kind: ids.kind("pi.things.pi"), name: "Root" },
-			builtIns: ["things", "transcript", "mentions", "preferences"],
+			builtIns: ["things", "transcript", "mentions", "preferences", "coding"],
 			facets: [
 				{ name: "edikabe.vite", facet: viteWeb },
 				{

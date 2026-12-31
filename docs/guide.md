@@ -2,7 +2,7 @@
 
 # Vite Dev Server guide
 
-[Alto](#try-alto) · [Settings](#configure-a-project) · [Profiles](#launch-profiles) · [Phone](#preview-on-a-phone-or-tablet) · [AI suggestions](#ai-suggestions) · [Troubleshooting](#troubleshooting) · [Upgrades](#upgrades)
+[Alto](#try-alto) · [Detection](#automatic-detection) · [Settings](#configure-a-project) · [Profiles](#launch-profiles) · [Phone](#preview-on-a-phone-or-tablet) · [AI suggestions](#ai-suggestions) · [Sidebar status](#sidebar-status) · [Troubleshooting](#troubleshooting) · [Upgrades](#upgrades)
 
 ## Try Alto
 
@@ -15,6 +15,14 @@ The plugin runs its own version of Vite on a temporary copy of Alto. It picks a 
 To **keep your edits**, copy the repository’s `example/` folder into your workspace. Run `npm install` in that copy, then open it as a [Vite project](#configure-a-project). Choose `dev` for daylight or `dev:night` for night mode.
 
 ![Vite panel showing the Alto demo, area selection and AI suggestions](screenshots/preview-en.png)
+
+## Automatic detection
+
+In the main conversation of a Coding session, look for the **lightning bolt** near **Send**. To add a panel, you need permission to create panels and Use on This device. On a crowded phone toolbar, check **More**. Click the bolt (**Add Vite panel**) to open a stopped panel for the session folder with automatic port selection and sharing off.
+
+Hover over the bolt or focus it with **Tab** to see its label. After you add a panel, the same button reads **Open Vite panel**. Click it to reopen the first accessible panel in the session without creating a duplicate or restarting the server. You can also use **+**.
+
+The plugin checks the local session folder when you open it, change folders or receive an agent reply. It looks for a `vite.config.{js,ts,mjs,mts,cjs,cts}` file, a direct Vite dependency or a script starting with a Vite command in `package.json` (up to 1 MiB). It doesn't execute scripts, load the config or send the manifest to the browser or a model. It doesn't search parent or child folders. In a monorepo, choose the app folder as the session location or open a panel manually.
 
 ## Configure a project
 
@@ -85,6 +93,14 @@ The indicator changes from **Preparing selection…** to **AI analysis in progre
 
 The arrow tip or center of the latest mark identifies the target. Suggestions can include adding, changing or removing a specific object, improving a layout or investigating a possible bug. The plugin never switches models. After a model change, redraw the region to use the new one.
 
+## Sidebar status
+
+As soon as a session has a Vite panel, an **outlined** lightning bolt appears at the right edge of the title column, just before the time or menu. It turns **solid green** while running, **amber** while starting or stopping and **red** on error. After a normal stop, the outline returns. Hover for the status and, while running, the port. If the session has several panels, one bolt shows running servers first. The outline returns only when all servers are stopped.
+
+The indicator follows readable panels, even with their tabs closed. It doesn’t track servers started in a terminal. On Pi Roam 1.10 only owners can list panels across sessions; 1.12 checks each reader’s access.
+
+To hide the bolts, open **your name → Your preferences → Vite** and turn off **Show server status in the sidebar**. This only changes your view. Your servers keep running.
+
 ## Vite Dashboard
 
 Click **Servers** in a Vite panel or ask “Create a Vite Dashboard and open it beside this chat.” The dashboard refreshes every three seconds while visible. It lists running projects managed by this plugin across sessions where you can read the original panel, not processes launched manually in a terminal.
@@ -111,6 +127,8 @@ Each card shows the folder, launch profile, actual port, uptime and sharing stat
 | Agent cannot control the server | Check the agent’s session role and **Work** permission on **This device**. |
 
 ## Upgrades
+
+**Upgrading to 1.3.0:** Stop active Vite servers before updating and restart them afterwards. Existing panels keep their settings. The [sidebar indicator](#sidebar-status) is on by default. Hiding it leaves the [chat shortcut](#automatic-detection) available.
 
 **Upgrading to 1.2.0:** Stop active Vite servers before updating and restart them afterwards. Existing projects and settings need no migration. For optional island placement, update Prism to at least 0.3.0, reload Pi and enable Islands.
 
