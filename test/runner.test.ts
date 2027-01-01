@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { existsSync } from "node:fs";
-import { mkdtemp, readFile, rm, symlink, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, readFile, rm, symlink, writeFile } from "node:fs/promises";
 import { createServer } from "node:net";
 import { homedir, tmpdir } from "node:os";
 import { test } from "node:test";
@@ -14,6 +14,22 @@ async function fixture(name: string) {
 	await writeFile(`${folder}/index.html`, `<title>${name}</title>`);
 	return { folder, lan: false, port: 0 };
 }
+test("an internal worktree serves its own application, not the parent project", async () => {
+	const root = await fixture("integration");
+	const folder = `${root.folder}/.worktrees/feature`;
+	const runner = new Runner();
+	try {
+		await mkdir(folder, { recursive: true });
+		await symlink(`${process.cwd()}/node_modules`, `${folder}/node_modules`);
+		await writeFile(`${folder}/index.html`, "<title>feature</title>");
+		await runner.run("start", { ...root, folder }, ports);
+		assert.equal(runner.status.phase, "running", runner.status.detail);
+		assert.match(await (await fetch(runner.status.url)).text(), /<title>feature/);
+	} finally {
+		await runner.dispose();
+		await rm(root.folder, { recursive: true, force: true });
+	}
+});
 test("concurrent projects have independent ports, previews and lifecycle", async () => {
 	const a = new Runner(),
 		b = new Runner(),

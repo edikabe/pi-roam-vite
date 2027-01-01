@@ -2,6 +2,10 @@
 
 [English](CONTRIBUTING.md) · Français
 
+## Worktrees internes
+
+Pour une mission dans `.worktrees/<mission>/`, installez les dépendances dans ce dossier et sélectionnez celui de son application dans le panneau. Vérifiez la révision servie. Si vous lancez le projet parent, excluez son propre dossier `.worktrees/` de la surveillance (`server.watch.ignored`) et des accès HTTP (`server.fs.deny`). Limitez ces règles à ce projet : une exclusion globale peut bloquer une application lancée dans un worktree. Le `.gitignore` ne restreint pas Vite.
+
 ## Installer les outils
 
 Utilisez Node.js 26.15.1 ou plus récent et le SDK de Pi Roam 1.10.0. Cette version du SDK n’était pas disponible sur le registre npm public lors des tests. Un simple `npm install` peut échouer avec `E404`.
