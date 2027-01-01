@@ -1,10 +1,12 @@
 # Vite Dev Server
 
-[Français](docs/README.fr.md) · [Guide](docs/guide.md) · [More plugins](https://edikabe.github.io/pi-roam-plugins/)
+[Français](README.fr.md) · [Guide](docs/guide.md) · [More plugins](https://edikabe.github.io/pi-roam-plugins/)
 
 Preview your Vite app beside your Pi Roam chat. **Select an area for Pi to analyze** without leaving the preview.
 
 ![Example in the Vite panel: an arrow points to the sun and three suggestions offer to move it, enlarge it or add a glow.](docs/screenshots/analysis-en.png)
+
+**Working in a Git worktree?** The panel can [follow the session folder in real time](docs/guide.md#session-folder) or stay pinned to a project. A running server never switches automatically.
 
 ## Analyze an area with Pi
 
@@ -27,7 +29,9 @@ Reload Pi Roam. In a local Vite project, click the lightning bolt ([**Add Vite p
 - **No project?** Click [**Try Alto**](docs/guide.md#try-alto) and then **Select area**. Drag a box around the sun and point to it with an arrow. No folder or `npm install` needed.
 - **Your own project?** Choose a trusted local folder with dependencies installed, pick a profile (`dev`, `dev:debug`, etc.) and click **Start Vite**. The preview updates as you edit.
 
-**Using Prism 0.3.0 or later?** Click the local project address for a new [live preview in an island](docs/guide.md#open-a-project-in-prism). Right-click to split or open in the browser. Prism is optional.
+**Got a local link in chat?** Click it to [open that page in the existing Vite panel](docs/guide.md#open-links-from-chat). The server must be running in this project. Prism is optional.
+
+**Using Prism 0.3.0 or later?** Click the local address in the Vite toolbar for a new [live preview in an island](docs/guide.md#open-a-project-in-prism). Right-click to split or open in the browser.
 
 ## Vite Dashboard
 

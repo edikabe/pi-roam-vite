@@ -2,6 +2,7 @@ import { ComputerIcon, OpenInNewIcon, useMessages, useThing } from "@earendil-wo
 import { sidePart } from "@earendil-works/pi-roam/v1/web/transcript";
 import { Server } from "./contract.ts";
 import { localProject, route, siteUrl, type Visit } from "./island.ts";
+import { ChatLinks } from "./links/chat.tsx";
 import { messages } from "./messages.ts";
 import styles from "./panel.module.css";
 import { ProjectView } from "./project-link.tsx";
@@ -39,6 +40,8 @@ export const projectEntry = sidePart({
 	opens: "open",
 	tabs: "each",
 	keepMounted: true,
+	// One link handler per Coding area, including before the first panel opens.
+	commands: ChatLinks,
 	component: function Island({ route }) {
 		const { t } = useMessages(messages);
 		return route.value ? <ProjectPreview visit={route.value} /> : <output>{t("unavailable")}</output>;

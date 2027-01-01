@@ -768,3 +768,11 @@
 .panel[data-vite-island] .address {
 	margin-right: 0;
 }
+.target {
+	display: grid;
+	gap: 6px;
+	padding: 12px;
+	border-radius: 10px;
+	background: var(--tint);
+	overflow-wrap: anywhere;
+}

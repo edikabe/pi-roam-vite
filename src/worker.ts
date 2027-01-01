@@ -70,6 +70,7 @@ export default defineFacet((host, self) => {
 									name: project ? `${project} · Vite` : "Vite",
 									input: {
 										machine: loc?.machine ?? "",
+										follow: args.folder === undefined && Boolean(loc?.folder),
 										config: {
 											folder,
 											port: args.port ?? 0,

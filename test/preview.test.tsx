@@ -21,6 +21,8 @@ test("the same panel localizes settings, status and refusals without losing form
 	const config = standInValue(empty);
 	const isDemo = standInValue<boolean>(false);
 	let launches = 0;
+	let target = { folder: "", session: "", branch: "", startedAt: 0, auto: false };
+	let switches = 0;
 	const status = standInValue({ phase: "error", detail: "nodeMissing", url: "", lanUrl: "" });
 	const page = await pageStandIns(
 		{
@@ -53,6 +55,19 @@ test("the same panel localizes settings, status and refusals without losing form
 					},
 					restart: async () => null,
 					configure: async () => null,
+					target: async (args) => {
+						if (args.follow) {
+							assert.deepEqual(args, { follow: true, expected: "/root/app", startedAt: 7 });
+							switches++;
+							target = { ...target, folder: target.session, branch: "primary" };
+							config.set({ ...empty, folder: target.folder });
+							status.set({ phase: "idle", url: "", lanUrl: "", detail: "" });
+						}
+						return target;
+					},
+					launchTarget: async () => {
+						throw invalidRequest("absolutePath");
+					},
 					share: async () => null,
 					networks: async () => ({ interfaces: [] }),
 					scripts: async () => ({ scripts: [] }),
@@ -137,6 +152,20 @@ test("the same panel localizes settings, status and refusals without losing form
 		await page.user.click(screen.getByRole("button", { name: "Stop" }));
 		await screen.findByDisplayValue("demo");
 		assert.ok(screen.getByDisplayValue("5178"));
+		target = { folder: "/dev/app", session: "/root/app", branch: "feat/app", startedAt: 7, auto: true };
+		config.set({ ...empty, folder: target.folder });
+		status.set({ phase: "running", url: "http://127.0.0.1:5174", lanUrl: "", detail: "" });
+		await screen.findByText("Following session");
+		await screen.findByText("feat/app");
+		await screen.findByText("/dev/app");
+		await screen.findByText("/root/app");
+		page.behavior.setLanguage("fr");
+		await screen.findByText("Suivi de la discussion");
+		await screen.findByText("Conserver le serveur");
+		assert.equal(switches, 0);
+		await page.user.click(screen.getByRole("button", { name: "Arrêter et changer de dossier" }));
+		await screen.findByDisplayValue("/root/app");
+		assert.equal(switches, 1);
 		assert.deepEqual(page.errors, []);
 	} finally {
 		await page.close(context);

@@ -118,7 +118,7 @@ function Offer({
 				Server,
 				{
 					name: project ? `${project} · Vite` : "Vite",
-					input: { machine, config: { ...empty, folder } },
+					input: { machine, follow: true, config: { ...empty, folder } },
 				},
 				ctx,
 			),

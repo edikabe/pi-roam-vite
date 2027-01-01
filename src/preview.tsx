@@ -1,3 +1,4 @@
+import { sessionOf } from "@earendil-works/pi-roam/v1";
 import {
 	AppsIcon,
 	ArrowBackIcon,
@@ -20,11 +21,13 @@ import {
 	type ThingViewProps,
 	useMessages,
 } from "@earendil-works/pi-roam/v1/web";
+import { useConversationLocation } from "@earendil-works/pi-roam/v1/web/sessions";
 import { QRCodeSVG } from "qrcode.react";
 import { useEffect, useEffectEvent, useRef, useState } from "react";
-import { ports, type Server } from "./contract.ts";
+import { ports, type Server, type TargetInfo } from "./contract.ts";
 import { ServerList } from "./dashboard.tsx";
 import { siteUrl } from "./island.ts";
+import { useLinkedPage } from "./links/navigation.ts";
 import { messages, statusText } from "./messages.ts";
 import styles from "./panel.module.css";
 import { usePanelAction } from "./panel-action.ts";
@@ -88,6 +91,14 @@ export function Screen({ held, workspace, thing }: ThingViewProps<typeof Server,
 	const missing = script && !scripts.some((s) => s.name === script && s.supported);
 
 	const [draft, setDraft] = useState<string>();
+	const previousFolder = useRef(config.folder);
+	useEffect(() => {
+		if (previousFolder.current === config.folder || isDemo) return;
+		previousFolder.current = config.folder;
+		setDraft(undefined);
+		setChoices(null);
+		selectScript(undefined);
+	}, [config.folder, isDemo]);
 	const [choices, setChoices] = useState<{ name: string; id: string; address: string }[] | null>(null);
 	const liveBinding = config.binding ?? "";
 	const binding = phase === "running" ? liveBinding : (draft ?? liveBinding);
@@ -117,7 +128,66 @@ export function Screen({ held, workspace, thing }: ThingViewProps<typeof Server,
 	const [revision, reload] = useState(0);
 	const live = phase === "running";
 	const [overview, setOverview] = useState(false);
+	const { visit, reset } = useLinkedPage(thing, url);
+	const linked = visit && visit.href !== URL.parse(url)?.href ? visit.href : undefined;
+	useEffect(() => {
+		if (visit) setOverview(false);
+	}, [visit]);
 
+	// Observe the panel owner, not the chat where a cross-session link was clicked.
+	const owner = useConversationLocation(sessionOf(workspace), undefined);
+	const ownerLocation =
+		owner.kind === "ready" ? JSON.stringify([owner.key, owner.chosen?.machine, owner.chosen?.folder]) : owner.kind;
+	const probe = usePanelAction(held);
+	const [info, setInfo] = useState<TargetInfo>();
+	const [kept, keep] = useState("");
+	const [revisionTarget, refresh] = useState(0);
+	const inspect = useEffectEvent(() => (control ? probe.overlap((ctx) => control.target({}, ctx)) : undefined));
+	// biome-ignore lint/correctness/useExhaustiveDependencies: recheck the native folder after navigation and explicit actions
+	useEffect(() => {
+		if (!canQuery || isDemo || (!stopped && !live)) return;
+		let request = 0;
+		const reloadTarget = () => {
+			const ticket = ++request;
+			void inspect()?.then((result) => {
+				if (ticket === request && result.kind === "done") setInfo(result.value);
+			});
+		};
+		reloadTarget();
+		window.addEventListener("focus", reloadTarget);
+		return () => {
+			request++;
+			window.removeEventListener("focus", reloadTarget);
+		};
+	}, [canQuery, isDemo, stopped, live, config.folder, thing, revisionTarget, ownerLocation]);
+	const target = !isDemo && info?.folder === config.folder ? info : undefined;
+	const automatic = !!target?.auto && folderDraft === undefined;
+	const identity = JSON.stringify([target?.startedAt, target?.session, config.folder]);
+	const needsTarget = !!control && folderDraft === undefined && (!target || (automatic && !target.session));
+	function choose(follow: boolean) {
+		if (!control || !target) return;
+		void action
+			.run((ctx) =>
+				control.target(
+					{
+						follow,
+						...(follow ? { expected: target.session } : {}),
+						...(live ? { startedAt: target.startedAt } : {}),
+					},
+					ctx,
+				),
+			)
+			.then((result) => {
+				if (result.kind === "done") {
+					setFolderDraft(undefined);
+					selectScript(undefined);
+					setDraft(undefined);
+					setChoices(null);
+					setInfo(result.value);
+				}
+				refresh((n) => n + 1);
+			});
+	}
 	const sharing = Boolean(binding) || choices !== null;
 	const network = control && (
 		<Toggle
@@ -210,7 +280,39 @@ export function Screen({ held, workspace, thing }: ThingViewProps<typeof Server,
 						)}
 					</div>
 				</header>
-				<ErrorLine text={action.error ?? lookup.error} />
+				{control && target && (
+					<>
+						<div className={styles.meta}>
+							<span>{t(automatic ? "sessionAuto" : "manualFolder")}</span>
+							{target.branch && folder === config.folder && <code dir="auto">{target.branch}</code>}
+							{stopped && (automatic || target.session) && (
+								<Action tone="quiet" disabled={action.pending} onClick={() => choose(!automatic)}>
+									{t(automatic ? "pinFolder" : "useSession")}
+								</Action>
+							)}
+						</div>
+						{automatic && !target.session && <output>{t("noSession")}</output>}
+						{live && target.session && target.session !== config.folder && kept !== identity && (
+							<section className={styles.target}>
+								<div>
+									{t("serverPath")} · <code>{config.folder}</code>
+								</div>
+								<div>
+									{t("sessionPath")} · <code>{target.session}</code>
+								</div>
+								<div className={styles.row}>
+									<Action disabled={action.pending} onClick={() => keep(identity)}>
+										{t("keepServer")}
+									</Action>
+									<Action tone="danger" pending={action.pending} onClick={() => choose(true)}>
+										{t("switchFolder")}
+									</Action>
+								</div>
+							</section>
+						)}
+					</>
+				)}
+				<ErrorLine text={action.error ?? lookup.error ?? probe.error} />
 				{detail && (
 					<div role="alert" className={styles.alert}>
 						<ErrorIcon />
@@ -223,22 +325,27 @@ export function Screen({ held, workspace, thing }: ThingViewProps<typeof Server,
 						key={JSON.stringify(config)}
 						onSubmit={(e) => {
 							e.preventDefault();
-							if (action.pending || waiting || missing || choices !== null) return;
+							if (needsTarget || action.pending || waiting || missing || choices !== null) return;
 							const data = new window.FormData(e.currentTarget);
 							setChoices(null);
 							setDraft(undefined);
-							action.run((ctx) =>
-								control.launch(
-									{
-										folder: String(data.get("folder")).trim(),
-										script,
-										port: Number(data.get("port")),
-										lan: Boolean(binding),
-										...(binding ? { binding } : {}),
-									},
-									ctx,
-								),
-							);
+							action
+								.run((ctx) =>
+									control.launchTarget(
+										{
+											auto: automatic,
+											config: {
+												folder: String(data.get("folder")).trim(),
+												script,
+												port: Number(data.get("port")),
+												lan: Boolean(binding),
+												...(binding ? { binding } : {}),
+											},
+										},
+										ctx,
+									),
+								)
+								.then(() => refresh((n) => n + 1));
 						}}
 					>
 						<div className={styles.fields}>
@@ -250,9 +357,9 @@ export function Screen({ held, workspace, thing }: ThingViewProps<typeof Server,
 									spellCheck={false}
 									autoComplete="off"
 									placeholder={t("folderPlaceholder")}
-									defaultValue={folder}
+									value={folderDraft ?? config.folder}
 									onChange={(e) => {
-										setFolderDraft(e.target.value.trim());
+										setFolderDraft(e.target.value);
 										selectScript(undefined);
 									}}
 								/>
@@ -310,7 +417,7 @@ export function Screen({ held, workspace, thing }: ThingViewProps<typeof Server,
 								iconStart={<BoltIcon />}
 								type="submit"
 								pending={action.pending}
-								disabled={choices !== null || waiting || Boolean(missing)}
+								disabled={needsTarget || choices !== null || waiting || Boolean(missing)}
 							>
 								{t("start")}
 							</Action>
@@ -341,6 +448,11 @@ export function Screen({ held, workspace, thing }: ThingViewProps<typeof Server,
 							{interfaces}
 							{inline && (
 								<>
+									{linked && (
+										<Action tone="quiet" iconStart={<ArrowBackIcon />} onClick={reset}>
+											{t("launchPage")}
+										</Action>
+									)}
 									<Action tone="quiet" iconStart={<RefreshIcon />} onClick={() => reload((v) => v + 1)}>
 										{t("refresh")}
 									</Action>
@@ -396,7 +508,7 @@ export function Screen({ held, workspace, thing }: ThingViewProps<typeof Server,
 			</div>
 			{live && inline && (
 				<div className={styles.frame} ref={frame} hidden={showServers}>
-					<SiteFrame key={`${revision}:${url}`} url={siteUrl(url, isDemo, locale)} name={name} />
+					<SiteFrame key={`${revision}:${url}`} url={siteUrl(linked ?? url, isDemo, locale)} name={name} />
 				</div>
 			)}
 		</div>

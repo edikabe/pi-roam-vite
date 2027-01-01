@@ -2,7 +2,7 @@
 
 # Vite Dev Server guide
 
-[Alto](#try-alto) · [Detection](#automatic-detection) · [Settings](#configure-a-project) · [Profiles](#launch-profiles) · [Phone](#preview-on-a-phone-or-tablet) · [AI suggestions](#ai-suggestions) · [Sidebar status](#sidebar-status) · [Troubleshooting](#troubleshooting) · [Upgrades](#upgrades)
+[Alto](#try-alto) · [Detection](#automatic-detection) · [Chat links](#open-links-from-chat) · [Settings](#configure-a-project) · [Profiles](#launch-profiles) · [Phone](#preview-on-a-phone-or-tablet) · [AI suggestions](#ai-suggestions) · [Sidebar status](#sidebar-status) · [Troubleshooting](#troubleshooting) · [Upgrades](#upgrades)
 
 ## Try Alto
 
@@ -24,13 +24,27 @@ Hover over the bolt or focus it with **Tab** to see its label. After you add a p
 
 The plugin checks the local session folder when you open it, change folders or receive an agent reply. It looks for a `vite.config.{js,ts,mjs,mts,cjs,cts}` file, a direct Vite dependency or a script starting with a Vite command in `package.json` (up to 1 MiB). It doesn't execute scripts, load the config or send the manifest to the browser or a model. It doesn't search parent or child folders. In a monorepo, choose the app folder as the session location or open a panel manually.
 
+## Session folder
+
+A panel created with the chat shortcut follows its own session, even if opened from elsewhere. On open, whenever the folder changes and before starting, Vite checks the local session folder and shows its Git branch when available. Choose **Keep this folder** for a subdirectory or a fixed project. Older panels keep their saved folder until you select **Follow session folder**.
+
+If the folder changes while Vite runs, compare both paths. **Keep server** leaves it running. **Stop and switch folder** stops just that instance and leaves the new project stopped. A different project keeps the preferred port, not the old launch profile or network sharing. Check the project before starting again. If the session is remote or no local Vite project is detected, choose a manual folder instead.
+
+## Open links from chat
+
+In Coding, click a link such as `http://localhost:5173/products/42?sort=price#reviews`. If a readable Vite panel in this project is running on that port, Pi opens or focuses it at `/products/42?sort=price#reviews`, even if the panel lives in another session of the project. Outside a project, only this session’s panels count. No new server or panel is created.
+
+**Refresh** reloads the linked page. **Back to start page** returns to the launch profile’s address. The link only changes your preview, not the profile, the network address or anyone else’s preview. Stopping the server clears it. The app must serve the requested path.
+
+This works with or without Prism when you use Pi locally. It matches HTTP links to `127.0.0.1` or `localhost` and the **actual** port. Stopped servers, other ports, network links, downloads, modified clicks and right-clicks keep their usual behavior. The [toolbar and server list](#open-a-project-in-prism) still offer their own preview actions.
+
 ## Configure a project
 
 Stop the server to reveal the settings. The form shows the project folder, launch profile, port and network sharing together. Edit the settings, then click **Start Vite** to save and start in one step. Settings belong to the panel, not the project repository.
 
 | Setting | Default | Options |
 | --- | --- | --- |
-| Project folder | Session folder at creation time | Absolute path to a local project. Changing the session folder does not move an existing panel. |
+| Project folder | Session folder at creation time | Absolute path to a local project. When following the session, a stopped panel switches folders automatically. |
 | Preferred port | Automatic (`0`) | Start at `5173` or your preferred port. Skip busy ports, wrapping from `5192` to `5173` once. Each restart tries your preference first. |
 | LAN sharing | Off | Loopback (`127.0.0.1`) plus one private IPv4 address when enabled. |
 
@@ -127,6 +141,8 @@ Each card shows the folder, launch profile, actual port, uptime and sharing stat
 | Agent cannot control the server | Check the agent’s session role and **Work** permission on **This device**. |
 
 ## Upgrades
+
+**Upgrading to 1.4.0:** Stop active servers before updating and restart them afterwards. Existing panels keep their folder. Select **Follow session folder** to enable live tracking.
 
 **Upgrading to 1.3.0:** Stop active Vite servers before updating and restart them afterwards. Existing panels keep their settings. The [sidebar indicator](#sidebar-status) is on by default. Hiding it leaves the [chat shortcut](#automatic-detection) available.
 

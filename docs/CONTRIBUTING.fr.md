@@ -26,6 +26,14 @@ npm run test:page
 
 Cette commande utilise le SDK de la distribution pour les contrôles locaux sans inscrire son chemin dans le manifeste. Le verrou npm local est ignoré car il peut contenir des chemins propres à la machine. Ne versionnez pas le runtime. Les tests lancent des serveurs temporaires sur la boucle locale, ports 45872–45876. `npm run format` applique le formatage Biome.
 
+## Vérifier les liens du chat en isolation
+
+Définissez `CHROMIUM_BIN` avec le chemin absolu de Chrome ou Chromium. Le test utilise un Pi jetable, une réponse simulée et une application Vite temporaire sur un port local disponible (5173–5192). Lancez-le sans Prism, puis avec `VITE_PRISM` défini sur le chemin absolu d’une copie de confiance de Prism compatible avec votre SDK.
+
+```sh
+PI_ROAM_BROWSER_TESTS=1 node --import @earendil-works/pi-roam/v1/testing/register --test --test-timeout=90000 test/preview-links.browser.ts
+```
+
 ## Tester dans Pi
 
 Dans **Plugins**, ajoutez le chemin absolu du clone comme source locale, sans conserver en parallèle une autre copie de `edikabe.vite`. Appliquez les changements puis rechargez la page de Pi. Le rechargement du plugin peut arrêter les serveurs actifs.
@@ -34,6 +42,7 @@ Créez deux Things dans deux projets de test, vérifiez l’aperçu et le rechar
 
 ## Organisation
 
+- `src/links/` et `src/panel-list.ts` : associer un lien à un serveur actif accessible et transmettre la destination uniquement à la zone Coding concernée.
 - `src/plugin.ts`, `plugin.json`, `src/contract.ts` : identité du plugin, schémas, méthodes et rôles.
 - `src/server.ts` : accès à la machine, stockage par Thing et origines autorisées pour les cadres.
 - `src/discovery.ts`, `src/discovery-server.ts`, `src/detect-project.ts` et `src/panel-suggestion.tsx` : droits de la session, détection locale et éclair près d’Envoyer. Vérifier l’espacement, la navigation au clavier, le survol, le tactile et la préservation du brouillon.
@@ -46,7 +55,7 @@ Créez deux Things dans deux projets de test, vérifiez l’aperçu et le rechar
 - `example/`, `src/demo.ts` : vérifiez la démo Alto, l’isolation des copies temporaires, leur suppression à l’arrêt et la conservation des réglages.
 - `src/runner.ts` : résolution du CLI, réservation de port et cycle de vie du processus.
 - `src/ui.tsx`, `src/panel.module.css` : composants et styles partagés.
-- `src/web.tsx` : vue, réglages et diagnostic des blocages de l’aperçu.
+- `src/web.tsx`, `src/preview.tsx` et `src/site-frame.tsx` : vue, réglages et diagnostic des blocages de l’aperçu.
 - `src/worker.ts` : outils exposés aux agents.
 - `test/runner.test.ts` : tests d’intégration et de non-régression.
 

@@ -7,6 +7,7 @@ import {
 	defineFacet,
 	isChordError,
 	type PiRoamPrincipal,
+	str,
 	type ThingId,
 	ThingPlace,
 	untilAborted,
@@ -34,8 +35,12 @@ import { vite } from "./plugin.ts";
 import { Runner } from "./runner.ts";
 
 import { profiles } from "./scripts.ts";
+import { branch, retarget, sessionFolder } from "./session-target.ts";
 import { panels, showStatus } from "./sidebar/model.ts";
 
+// Separate from v3 project data: older builds still read every setting. An older
+// build changing the folder invalidates this marker rather than losing its choice.
+const Following = vite.thingValue(Server, "following", { version: 1, schema: str(), empty: "" });
 const Project = vite.thingValue(Server, "project", { version: 3, schema: Config, empty, migrate: migrateProject });
 function validate(c: Settings) {
 	if (c.lan) {
@@ -66,7 +71,7 @@ async function checkDevice(caller: Caller, workspace: WorkspaceId, ctx: Ctx<PiRo
 		throw denied("deviceRequired");
 }
 export default server(checkDevice, () => pluginFile("package.json"));
-export function server(check: typeof checkDevice, manifest?: () => string) {
+export function server(check: typeof checkDevice, manifest?: () => string, locate = sessionFolder) {
 	return defineFacet((host, self) => {
 		serveDiscovery(host);
 		serveSelections(host, [panels]);
@@ -155,8 +160,8 @@ export function server(check: typeof checkDevice, manifest?: () => string) {
 			});
 		});
 		thingServer(host, Server, {
-			accepts: { 2: {}, 3: {} },
-			values: [Project],
+			accepts: { 2: {}, 3: {}, 4: {} },
+			values: [Project, Following],
 			making: async ({ thing, input, by, workspace }, ctx) => {
 				if (by.kind !== "person" && by.kind !== "agent") throw denied("cannotCreate");
 				await check(by, workspace, ctx);
@@ -165,6 +170,7 @@ export function server(check: typeof checkDevice, manifest?: () => string) {
 				if (input.machine && input.machine !== (await ctx.get(OneThing, { kind: ThisDevice.name })).thing.value)
 					throw invalidRequest("notLocal");
 				await Project.start(thing, c, ctx);
+				await Following.start(thing, input.follow ? c.folder : "", ctx);
 			},
 			deleted: async (thing) => {
 				await runners.get(thing)?.dispose();
@@ -174,6 +180,42 @@ export function server(check: typeof checkDevice, manifest?: () => string) {
 				const runner = runners.get(thing) ?? new Runner(manifest?.());
 				runners.set(thing, runner);
 				const project = Project.at(self, thing);
+				const following = Following.at(self, thing);
+				const automatic = () =>
+					Boolean(following.value.value && following.value.value === project.value.value.folder);
+				async function save(c: Settings, auto: boolean, ctx: Ctx<PiRoamPrincipal>) {
+					if (!auto && following.value.value) await following.update(() => "", ctx);
+					await project.update(() => c, ctx);
+					if (auto) await following.update(() => c.folder, ctx);
+				}
+				async function verifyFolder(expected: string, ctx: Ctx<PiRoamPrincipal>) {
+					const session = await locate(caller, workspace, ctx);
+					if (!automatic() || !session) throw invalidRequest("folderChanged");
+					const saved = project.value.value;
+					if (session !== saved.folder) {
+						if (runner.busy || runner.child) throw invalidRequest("alreadyRunning");
+						runner.busy = true;
+						try {
+							await save(retarget(saved, session), true, ctx);
+							runner.report("idle");
+						} finally {
+							runner.busy = false;
+						}
+						// Do not execute code from a newly discovered folder on a stale click.
+						throw invalidRequest("folderChanged");
+					}
+					if (expected !== session) throw invalidRequest("folderChanged");
+				}
+				async function launch(c: Settings, auto: boolean, ctx: Ctx<PiRoamPrincipal>) {
+					await check(caller, workspace, ctx);
+					validate(c);
+					if (!c.folder) throw invalidRequest("chooseFolder");
+					if (auto) await verifyFolder(c.folder, ctx);
+					if (runner.busy || runner.child) throw invalidRequest("alreadyRunning");
+					await runner.run("start", c, ports, () => save(c, auto, ctx));
+					return null;
+				}
+
 				const state = self.writable(runner.status);
 				self.onLive(async (ctx) => {
 					const sync = () => state.set(runner.status);
@@ -187,6 +229,9 @@ export function server(check: typeof checkDevice, manifest?: () => string) {
 				});
 				const run = (mode: "start" | "stop" | "restart") => async (ctx: Ctx<PiRoamPrincipal>) => {
 					await check(caller, workspace, ctx);
+					if (mode !== "stop" && !runner.child && automatic()) {
+						await verifyFolder(project.value.value.folder, ctx);
+					}
 					await runner.run(mode, project.value.value, ports);
 					return null;
 				};
@@ -239,15 +284,48 @@ export function server(check: typeof checkDevice, manifest?: () => string) {
 					start: run("start"),
 					stop: run("stop"),
 					restart: run("restart"),
-					launch: async (c, ctx) => {
+					launch: (c, ctx) => launch(c, false, ctx),
+					launchTarget: ({ config, auto }, ctx) => launch(config, auto, ctx),
+					target: async ({ follow, startedAt, expected }, ctx) => {
 						await check(caller, workspace, ctx);
-						validate(c);
-						if (!c.folder) throw invalidRequest("chooseFolder");
-						if (runner.busy || runner.child) throw invalidRequest("alreadyRunning");
-						await runner.run("start", c, ports, async () => {
-							await project.update(() => c, ctx);
-						});
-						return null;
+						const session = await locate(caller, workspace, ctx);
+						if (runner.demo) throw invalidRequest("unavailable");
+						const auto = follow ?? automatic();
+						const change =
+							follow !== undefined ||
+							(auto && session && session !== project.value.value.folder && !runner.child);
+						if (change) {
+							if (runner.busy) throw invalidRequest("busy");
+							if (auto && (!session || (expected !== undefined && expected !== session)))
+								throw invalidRequest("folderChanged");
+							if (
+								runner.child &&
+								(follow !== true ||
+									expected !== session ||
+									startedAt !== runner.startedAt ||
+									runner.status.phase !== "running")
+							)
+								throw invalidRequest("stopFirst");
+							if (startedAt !== undefined && (!runner.child || runner.startedAt !== startedAt))
+								throw invalidRequest("unavailable");
+							runner.busy = true;
+							try {
+								if (runner.child) await runner.halt();
+								const next = auto ? retarget(project.value.value, session) : project.value.value;
+								await save(next, auto, ctx);
+								runner.report("idle");
+							} finally {
+								runner.busy = false;
+							}
+						}
+						const folder = project.value.value.folder;
+						return {
+							folder,
+							session,
+							auto: automatic(),
+							startedAt: runner.startedAt,
+							branch: await branch(folder),
+						};
 					},
 					configure: async (c, ctx) => {
 						await check(caller, workspace, ctx);
@@ -255,7 +333,7 @@ export function server(check: typeof checkDevice, manifest?: () => string) {
 						if (runner.busy || runner.child) throw invalidRequest("stopFirst");
 						runner.busy = true;
 						try {
-							await project.update(() => c, ctx);
+							await save(c, automatic() && c.folder === project.value.value.folder, ctx);
 							runner.report("idle");
 							return null;
 						} finally {

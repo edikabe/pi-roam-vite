@@ -2,6 +2,7 @@
 
 ## Shipped
 
+- [1.3.0](https://github.com/edikabe/pi-roam-vite/releases/tag/v1.3.0) — Chat shortcut and sidebar status for existing and new Vite panels.
 - [1.2.0](https://github.com/edikabe/pi-roam-vite/releases/tag/v1.2.0) — Optional Prism islands and splits for live project links.
 - [1.1.0](https://github.com/edikabe/pi-roam-vite/releases/tag/v1.1.0) — Try Alto, add captures to a draft and show QR codes on demand.
 - [1.0.0](https://github.com/edikabe/pi-roam-vite/releases/tag/v1.0.0) — Annotate previews, get AI suggestions, manage servers from the dashboard and switch between English and French.
@@ -9,28 +10,18 @@
 
 Earlier history in the [changelog](CHANGELOG.md): 0.2.0 introduced independent local servers, 0.3.0 the current plugin ID, 0.4.0 explicit network selection and 0.5.0 launch profiles.
 
-## 1.3.0 · Chat shortcut and sidebar status
+## 1.4.0 · Validated for release
 
-- [x] Detect Vite in the current local session folder without executing project code.
-- [x] Offer to add the panel beside the chat, with no duplicate panel and no automatic start.
-- [x] Replace the extra row with a small lightning bolt near Send. Show the label on hover or keyboard focus.
-- [x] Check both languages in an isolated Coding session and reopen old and new panels after rolling back to 1.2.0.
-- [x] Show a discreet live server indicator on each relevant session in the Coding sidebar, with a personal switch in Vite preferences.
-- [x] Verify state changes, permissions, both languages and rollback to 1.2.0.
-- [x] Test both features together in an isolated Pi, including the return to `integration` with old and new panels and a saved preference.
-- [x] Align the sidebar bolt at the end of the name column, before the time or menu, for short and long titles.
-- [x] Keep the composer bolt after adding a panel. Reopen the existing panel without duplicating it or starting a server.
-- [x] Show an outlined bolt for a readable panel before starting Vite and after stopping it.
-- [x] Remove the composer’s dismiss button and its reserved space on desktop and touch.
-- [x] Manual validation: one evenly spaced chat shortcut, aligned sidebar states including stopped panels, and a personal visibility switch.
-
-## In progress
-
-No further changes in progress.
+- [x] Open managed chat links in their running panel, preserving the path, query and fragment. Keep ordinary links and explicit browser actions intact.
+- [x] Follow the owning session’s folder in real time, show its Git branch and preserve pinned folders. Require confirmation before switching a running server.
+- [x] Verify existing panels, rollback, same-port restarts, both languages and behavior with and without Prism.
+- [x] Manual validation: chat links and live worktree changes in both directions.
 
 ## Planned by version
 
-No further version assigned.
+### 1.5.0 · Tuning link menu
+
+- [ ] Validate the Open in Vite action for managed links, native clicks and the Tuning preference (`feat/link-menu`).
 
 ## Unscheduled ideas
 

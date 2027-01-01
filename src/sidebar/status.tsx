@@ -1,12 +1,13 @@
 import type { SelectionRow, Static, ThingId, WorkspaceId } from "@earendil-works/pi-roam/v1";
-import { createPortal, useAction, useHeldEach, useMessages, useSelection } from "@earendil-works/pi-roam/v1/web";
+import { createPortal, useMessages } from "@earendil-works/pi-roam/v1/web";
 import { usePreference } from "@earendil-works/pi-roam/v1/web/preferences";
-import { useEffect, useMemo } from "react";
-import { Server, type Status } from "../contract.ts";
+import { useMemo } from "react";
+import type { Status } from "../contract.ts";
 import { messages } from "../messages.ts";
+import { usePanelRows, usePanelStatuses } from "../panel-list.ts";
 import { vite } from "../plugin.ts";
 import { useSessionLinks } from "./links.ts";
-import { indicator, panels, showStatus } from "./model.ts";
+import { indicator, showStatus } from "./model.ts";
 import styles from "./status.module.css";
 
 type Rail = { root: WorkspaceId };
@@ -18,31 +19,20 @@ export function SidebarStatus({ root }: Rail) {
 
 const screen = vite.id("sidebar");
 function PanelList({ root }: Rail) {
-	const list = useSelection(panels, { workspace: root, screen });
-	const action = useAction();
-	useEffect(() => {
-		if (list.kind === "ready" && list.rows.length && list.moreAfter && !action.pending && !action.error)
-			void action.run(list.more);
-	}, [list, action]);
-	return list.kind === "ready" && list.rows.length ? <Indicators rows={list.rows} /> : null;
+	const rows = usePanelRows(root, screen);
+	return rows.length ? <Indicators rows={rows} /> : null;
 }
 
 function Indicators({ rows }: { rows: readonly SelectionRow<ThingId>[] }) {
 	const { t } = useMessages(messages);
 	const { marker, links } = useSessionLinks();
 	// Read status only for panels with a visible session. A pinned row and a shortcut share the same hold.
-	const visible = useMemo(
-		() =>
-			rows.filter((row) => links.has(row.parent)).map(({ parent: workspace, row: thing }) => ({ workspace, thing })),
-		[rows, links],
-	);
-	const holds = useHeldEach(Server.contract, visible, ["status"]);
+	const visible = useMemo(() => rows.filter((row) => links.has(row.parent)), [rows, links]);
+	const statuses = usePanelStatuses(visible);
 	const sessions = new Map<WorkspaceId, Static<typeof Status>[]>();
-	for (const [i, hold] of holds.entries()) {
-		if (hold.kind !== "ready" || !hold.held.can.read) continue;
-		const { workspace } = visible[i];
+	for (const { workspace, status } of statuses) {
 		const group = sessions.get(workspace) ?? [];
-		group.push(hold.held.data.status);
+		group.push(status);
 		sessions.set(workspace, group);
 	}
 	const badges = [];

@@ -1,5 +1,19 @@
 # Changelog
 
+## [1.4.0] — 2027-01-02
+
+### English
+
+- **Chat links.** Open a local link in the running Vite panel, even from another conversation in the same project. Keep the path, query and fragment, or return to the launch page without restarting. [Open links from chat](docs/guide.md#open-links-from-chat).
+- **Live folder tracking.** Follow the session’s worktree and see its Git branch without reopening the panel. Pin a folder to keep it fixed. A running server never switches automatically.
+- **Upgrade:** Stop active servers before updating and restart them afterwards. Existing panels keep their folder. Choose **Follow session folder** to opt in.
+
+### Français
+
+- **Liens du chat.** Ouvre un lien local dans le panneau Vite actif, même depuis une autre discussion du projet. Le chemin, les paramètres et l’ancre sont conservés. Reviens à la page de lancement sans redémarrer. [Ouvrir un lien du chat](docs/guide.fr.md#ouvrir-un-lien-du-chat).
+- **Suivi en direct.** Le panneau peut suivre le worktree de la discussion et afficher sa branche Git sans réouverture. Tu peux aussi fixer un dossier. Un serveur actif ne change jamais de projet automatiquement.
+- **Mise à jour :** arrête les serveurs actifs avant la mise à jour et relance-les ensuite. Les panneaux existants gardent leur dossier. Choisis **Suivre le dossier de discussion** pour activer le suivi.
+
 ## [1.3.0] — 2026-12-31
 
 ### English

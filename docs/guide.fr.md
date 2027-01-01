@@ -1,8 +1,8 @@
-[← README](README.fr.md) · [English](guide.md) · [Outils pour les agents](tools.fr.md)
+[← README](../README.fr.md) · [English](guide.md) · [Outils pour les agents](tools.fr.md)
 
 # Guide Vite Dev Server
 
-[Alto](#essayer-alto) · [Détection](#détection-automatique) · [Réglages](#configurer-un-projet) · [Profils](#profils-de-lancement) · [Téléphone](#aperçu-sur-téléphone-ou-tablette) · [Suggestions IA](#suggestions-ia) · [Barre latérale](#état-dans-la-barre-latérale) · [Dépannage](#dépannage) · [Mises à jour](#mises-à-jour)
+[Alto](#essayer-alto) · [Détection](#détection-automatique) · [Liens du chat](#ouvrir-un-lien-du-chat) · [Réglages](#configurer-un-projet) · [Profils](#profils-de-lancement) · [Téléphone](#aperçu-sur-téléphone-ou-tablette) · [Suggestions IA](#suggestions-ia) · [Barre latérale](#état-dans-la-barre-latérale) · [Dépannage](#dépannage) · [Mises à jour](#mises-à-jour)
 
 ## Essayer Alto
 
@@ -24,13 +24,27 @@ Survole l’éclair ou sélectionne-le avec **Tab** pour voir son libellé. Apr�
 
 Le plugin vérifie le dossier local de la session à l’ouverture, après un changement de dossier ou une réponse de l’agent. Il recherche un fichier `vite.config.{js,ts,mjs,mts,cjs,cts}`, une dépendance directe à Vite ou un script commençant par une commande Vite dans `package.json` (1 Mio maximum). Il n’exécute aucun script, ne charge pas la configuration et n’envoie pas le manifeste au navigateur ni à un modèle. Il n’explore ni les parents ni les sous-dossiers. Dans un monorepo, choisis le dossier de l’application comme emplacement de la session ou ouvre un panneau manuellement.
 
+## Dossier de discussion
+
+Un panneau créé avec l’éclair du chat suit sa propre discussion, même si tu l’ouvres depuis une autre. À l’ouverture, dès que le dossier change et avant le démarrage, Vite vérifie le dossier local de la discussion et affiche sa branche Git si elle est disponible. Choisis **Fixer ce dossier** pour un sous-dossier ou un projet fixe. Les anciens panneaux gardent leur dossier enregistré tant que tu ne choisis pas **Suivre le dossier de discussion**.
+
+Si le dossier change pendant que Vite tourne, compare les deux chemins. **Conserver le serveur** le laisse tourner. **Arrêter et changer de dossier** arrête uniquement cette instance et laisse le nouveau projet à l’arrêt. Le port préféré est conservé, mais pas le profil de lancement ni le partage réseau de l’ancien projet. Vérifie le projet avant de redémarrer. Si la discussion est distante ou qu’aucun projet Vite local n’est détecté, choisis un dossier manuellement.
+
+## Ouvrir un lien du chat
+
+Dans Coding, clique sur un lien comme `http://localhost:5173/produits/42?tri=prix#avis`. Si tu as accès au panneau Vite qui sert ce projet sur ce port, Pi ouvre ou remet au premier plan ce panneau sur `/produits/42?tri=prix#avis`, même s’il appartient à une autre discussion du projet. Hors projet, seuls les panneaux de la discussion comptent. Aucun nouveau panneau ni serveur n’est créé.
+
+**Actualiser** recharge la page demandée. **Retour à la page de départ** rétablit l’adresse du profil de lancement. Le lien ne modifie que ton aperçu : le profil, l’adresse réseau et l’aperçu des autres ne changent pas. L’arrêt du serveur efface ce choix. L’application doit savoir afficher le chemin demandé.
+
+Le raccourci fonctionne avec ou sans Prism quand tu utilises Pi en local. Il reconnaît les liens HTTP vers `127.0.0.1` ou `localhost` sur le port **réel**. Si le serveur est arrêté ou le port différent, le lien garde son comportement habituel, tout comme les liens réseau, les téléchargements, les clics avec une touche de modification et le clic droit. Les actions de la [barre du panneau et de la liste des serveurs](#ouvrir-un-projet-dans-prism) restent disponibles.
+
 ## Configurer un projet
 
 Arrête le serveur pour afficher les réglages. Le formulaire regroupe le dossier, le profil de lancement, le port et le partage réseau. Modifie les réglages, puis clique sur **Démarrer Vite** pour enregistrer et démarrer en une étape. Les réglages appartiennent au panneau, pas au dépôt du projet.
 
 | Réglage | Par défaut | Options |
 | --- | --- | --- |
-| Dossier du projet | Dossier de la session à la création | Chemin absolu vers un projet local. Changer le dossier de la session ne déplace pas un panneau existant. |
+| Dossier du projet | Dossier de la session à la création | Chemin absolu vers un projet local. Si le suivi est actif, le panneau à l’arrêt change de dossier automatiquement. |
 | Port préféré | Automatique (`0`) | Le panneau essaie `5173` ou le port choisi, puis les suivants. Après `5192`, il reprend à `5173` sans tester deux fois le même port. Chaque redémarrage réessaie le port préféré en premier. |
 | Partage réseau | Désactivé | Adresse locale (`127.0.0.1`) et une adresse IPv4 privée si le partage est activé. |
 
@@ -127,6 +141,8 @@ Chaque fiche indique le dossier, le profil, le port réel, la durée de fonction
 | L’agent ne peut pas piloter le serveur | Vérifie le rôle de l’agent dans la session et son autorisation de travail (**Work**) sur **Cet appareil**. |
 
 ## Mises à jour
+
+**Passage à la version 1.4.0 :** arrête les serveurs actifs avant la mise à jour et relance-les ensuite. Les panneaux existants gardent leur dossier. Choisis **Suivre le dossier de discussion** pour activer le suivi en direct.
 
 **Passage à la version 1.3.0 :** arrête les serveurs Vite actifs avant la mise à jour et relance-les ensuite. Les panneaux conservent leurs réglages. L’[indicateur de la barre latérale](#état-dans-la-barre-latérale) est activé par défaut. Le masquer laisse le [raccourci du chat](#détection-automatique) disponible.
 

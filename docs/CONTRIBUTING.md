@@ -26,6 +26,14 @@ npm run test:page
 
 This setup uses the installed SDK without saving machine-specific paths in the manifest. The local npm lockfile is ignored because it may contain those paths. Do not commit the runtime. Integration tests use loopback ports 45872–45876. Run `npm run format` to apply Biome formatting.
 
+## Check chat links in isolation
+
+Set `CHROMIUM_BIN` to an absolute Chrome or Chromium executable path. The browser test uses a disposable Pi, a scripted answer and a temporary Vite app on one available loopback port (5173–5192). Run it without Prism, then with `VITE_PRISM` set to the absolute path of a trusted Prism checkout compatible with your SDK.
+
+```sh
+PI_ROAM_BROWSER_TESTS=1 node --import @earendil-works/pi-roam/v1/testing/register --test --test-timeout=90000 test/preview-links.browser.ts
+```
+
 ## Test in Pi Roam
 
 Add the absolute path of your clone as a local source under **Plugins**. Do not load another copy of `edikabe.vite` at the same time. Apply the changes and reload the Pi page. Reloading the plugin can stop active servers.
@@ -46,7 +54,8 @@ Create panels for two test projects. Check both previews and hot updates. Stop o
 - `example/`, `src/demo.ts`: verify Alto, per-panel isolation, cleanup on stop and preservation of settings.
 - `src/runner.ts`: CLI discovery, port reservations and process lifecycle.
 - `src/ui.tsx`, `src/panel.module.css`: shared components and styles.
-- `src/web.tsx`: preview, settings and blocked-frame diagnostics.
+- `src/links/` and `src/panel-list.ts`: match a link to a readable live server and pass its destination to one Coding area.
+- `src/web.tsx`, `src/preview.tsx` and `src/site-frame.tsx`: preview, settings and blocked-frame diagnostics.
 - `src/worker.ts`: agent tools.
 - `test/runner.test.ts`: integration and regression tests.
 

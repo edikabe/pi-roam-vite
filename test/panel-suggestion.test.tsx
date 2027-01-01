@@ -152,7 +152,7 @@ test("only the main composer offers the panel; it switches language, retries and
 	assert.deepEqual(made[1], {
 		kind: Server.name,
 		name: "shop · Vite",
-		input: { machine, config: { folder: location.folder, lan: false, port: 0 } },
+		input: { machine, follow: true, config: { folder: location.folder, lan: false, port: 0 } },
 	});
 	page.behavior.setThings(session, [agent, panel]);
 	await waitFor(() => assert.equal(button.getAttribute("aria-label"), "Ouvrir le panneau Vite"));

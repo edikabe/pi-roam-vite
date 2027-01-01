@@ -2,11 +2,12 @@ import assert from "node:assert/strict";
 import { mkdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { test } from "node:test";
-import { BACKGROUND_CONTEXT as context, isChordError, sessionOf, until } from "@earendil-works/pi-roam/v1";
+import { BACKGROUND_CONTEXT as context, isChordError, sessionOf, until, withTicks } from "@earendil-works/pi-roam/v1";
 import { Machine, ThisDevice } from "@earendil-works/pi-roam/v1/environments";
 import { OneThing } from "@earendil-works/pi-roam/v1/server";
 import { SessionWorkspace } from "@earendil-works/pi-roam/v1/sessions";
 import { ids, owner, person, testServer, thingsStore, within } from "@earendil-works/pi-roam/v1/testing";
+import { Server } from "../src/contract.ts";
 import { Discovery } from "../src/discovery.ts";
 
 test("the session probe only reports on its own local folder for people with access", async (t) => {
@@ -31,14 +32,32 @@ test("the session probe only reports on its own local folder for people with acc
 		);
 		return { session: sessionOf(session), machine };
 	}, context);
+	const store = await thingsStore(server.host, context);
+	const thing = await store.make(
+		{
+			workspace: session,
+			kind: Server.name,
+			name: "Vite",
+			by: { kind: "person", person: user.person },
+			input: { config: { folder: "/previous", port: 0, lan: false }, follow: true },
+		},
+		context,
+	);
 	const client = await server.client(user, context);
 	await client.root(async (ctx) => {
 		const api = await ctx.get(Discovery, { session });
+		const control = withTicks(await ctx.get(Server.contract, { workspace: session, thing }), "control");
+		assert.ok(control);
+		assert.equal((await control.target({}, ctx)).session, "");
 		await writeFile(join(server.home, "vite.config.ts"), "");
 		assert.equal(await api.detect({ folder, machine }, ctx), false);
 		assert.equal(await api.detect({ folder: ids.folder(server.home), machine }, ctx), false);
 		await writeFile(join(folder, "package.json"), '{"scripts":{"dev":"vite"}}');
 		assert.equal(await api.detect({ folder, machine }, ctx), true);
+		const target = await control.target({}, ctx);
+		assert.equal(target.session, folder);
+		assert.equal(target.folder, folder);
+		assert.equal(target.auto, true);
 		assert.equal(await api.detect({ folder, machine: ids.thing("remote", Machine) }, ctx), false);
 	}, context);
 	for (const role of ["viewer", "participant"] as const) {

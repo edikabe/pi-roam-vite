@@ -85,11 +85,25 @@ const controls = [
 const ServerV3 = ServerV2.evolve((e) =>
 	e.addMembers({ methods: dashboardMethods }).changeTick("control", { gives: controls }),
 );
-export const Server = ServerV3.evolve((e) =>
+const ServerV4 = ServerV3.evolve((e) =>
 	e
 		.addMembers({ state: { isDemo: bool() }, methods: { demo: method() } })
 		.changeTick("read", { gives: ["status", "config", "isDemo"] })
 		.changeTick("control", { gives: [...controls, "demo"] }),
+);
+export const Target = obj({ folder: str(), session: str(), branch: str(), auto: bool(), startedAt: int() });
+export type TargetInfo = Static<typeof Target>;
+export const Server = ServerV4.evolve(
+	(e) =>
+		e
+			.addMembers({
+				methods: {
+					target: method(obj({ follow: opt(bool()), startedAt: opt(int()), expected: opt(str()) }), Target),
+					launchTarget: method(obj({ config: Config, auto: bool() }), nul()),
+				},
+			})
+			.changeTick("control", { gives: [...controls, "demo", "target", "launchTarget"] }),
+	{ input: obj({ config: opt(Config), machine: opt(str()), follow: opt(bool()) }) },
 );
 export const ServerId = str<IdOf<typeof Server>>();
 
